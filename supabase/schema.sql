@@ -1,4 +1,4 @@
--- 필라테스 1:1 예약 웹앱 Supabase 스키마
+-- 필라테스 1:1 예약 웹앱 Supabase 전체 스키마 (읽기 + 쓰기 RPC 포함)
 -- 샛별강사 전용 관리자(PIN) + 회원(이름 + 휴대폰 뒷 4자리) 로그인 분리 설계
 
 create extension if not exists pgcrypto;
@@ -49,12 +49,11 @@ create table if not exists public.studio_settings (
 
 insert into public.studio_settings (id) values (1) on conflict (id) do nothing;
 
--- 인덱스
 create index if not exists idx_bookings_date on public.bookings (lesson_date);
 create index if not exists idx_bookings_member on public.bookings (member_id);
 create index if not exists idx_passes_member on public.passes (member_id, paid_at);
 
--- RLS 활성화 (직접 SELECT/INSERT/UPDATE/DELETE 차단, 보안 RPC 함수로만 접근)
+-- RLS 활성화 (직접 테이블 접근 차단, 보안 RPC 함수로만 접근)
 alter table public.members enable row level security;
 alter table public.passes enable row level security;
 alter table public.bookings enable row level security;
@@ -62,7 +61,7 @@ alter table public.studio_settings enable row level security;
 
 -- ============================================================
 -- 회원 전용 RPC: 이름 + 휴대폰 뒷 4자리로 본인 수강권/예약만 조회
--- (금액 amount, 다른 회원 정보는 절대 반환하지 않음!)
+-- (결제 금액 amount, 다른 회원 정보는 절대 반환하지 않음!)
 -- ============================================================
 create or replace function public.get_member_portal(
   p_name text,
@@ -94,7 +93,6 @@ begin
   where member_id = v_member.id
     and status in ('present', 'noshow');
 
-  -- 수강권 목록 (금액 제외, 진행 중/대기 중 계산은 프론트/서버에서 동일 기준)
   select coalesce(jsonb_agg(
     jsonb_build_object(
       'id', p.id,
@@ -149,7 +147,7 @@ end;
 $$;
 
 -- ============================================================
--- 관리자 전체 대시보드 조회 RPC
+-- 관리자 전체 조회
 -- ============================================================
 create or replace function public.admin_load_all(p_pin text)
 returns jsonb
@@ -172,6 +170,133 @@ begin
 end;
 $$;
 
--- 익명(anon) 역할에 RPC 실행 권한만 부여
+-- ============================================================
+-- 관리자 쓰기 RPC: 회원 등록/수정
+-- ============================================================
+create or replace function public.admin_upsert_member(
+  p_pin text,
+  p_name text,
+  p_phone_last4 text,
+  p_memo text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.members;
+begin
+  if not public.verify_admin_pin(p_pin) then
+    return jsonb_build_object('ok', false, 'message', 'PIN 오류');
+  end if;
+
+  insert into public.members (name, phone_last4, memo)
+  values (trim(p_name), trim(p_phone_last4), coalesce(p_memo, ''))
+  on conflict (name, phone_last4)
+  do update set memo = excluded.memo
+  returning * into v_row;
+
+  return jsonb_build_object('ok', true, 'member', to_jsonb(v_row));
+end;
+$$;
+
+-- ============================================================
+-- 관리자 쓰기 RPC: 예약 등록/수정/출결
+-- ============================================================
+create or replace function public.admin_save_booking(
+  p_pin text,
+  p_member_id uuid,
+  p_lesson_date date,
+  p_lesson_time text,
+  p_status text default 'scheduled',
+  p_memo text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.bookings;
+begin
+  if not public.verify_admin_pin(p_pin) then
+    return jsonb_build_object('ok', false, 'message', 'PIN 오류');
+  end if;
+
+  insert into public.bookings (member_id, lesson_date, lesson_time, status, memo)
+  values (p_member_id, p_lesson_date, p_lesson_time, coalesce(p_status, 'scheduled'), coalesce(p_memo, ''))
+  on conflict (lesson_date, lesson_time)
+  do update set
+    member_id = excluded.member_id,
+    status = excluded.status,
+    memo = excluded.memo
+  returning * into v_row;
+
+  return jsonb_build_object('ok', true, 'booking', to_jsonb(v_row));
+end;
+$$;
+
+-- ============================================================
+-- 관리자 쓰기 RPC: 예약 취소
+-- ============================================================
+create or replace function public.admin_delete_booking(
+  p_pin text,
+  p_lesson_date date,
+  p_lesson_time text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.verify_admin_pin(p_pin) then
+    return jsonb_build_object('ok', false, 'message', 'PIN 오류');
+  end if;
+
+  delete from public.bookings
+  where lesson_date = p_lesson_date and lesson_time = p_lesson_time;
+
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- ============================================================
+-- 관리자 쓰기 RPC: 수강권(결제) 등록
+-- ============================================================
+create or replace function public.admin_add_pass(
+  p_pin text,
+  p_member_id uuid,
+  p_total_sessions integer,
+  p_amount integer,
+  p_method text,
+  p_paid_at date,
+  p_memo text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.passes;
+begin
+  if not public.verify_admin_pin(p_pin) then
+    return jsonb_build_object('ok', false, 'message', 'PIN 오류');
+  end if;
+
+  insert into public.passes (member_id, total_sessions, amount, method, paid_at, memo)
+  values (p_member_id, p_total_sessions, p_amount, p_method, p_paid_at, coalesce(p_memo, ''))
+  returning * into v_row;
+
+  return jsonb_build_object('ok', true, 'pass', to_jsonb(v_row));
+end;
+$$;
+
 grant execute on function public.get_member_portal(text, text) to anon, authenticated;
 grant execute on function public.admin_load_all(text) to anon, authenticated;
+grant execute on function public.admin_upsert_member(text, text, text, text) to anon, authenticated;
+grant execute on function public.admin_save_booking(text, uuid, date, text, text, text) to anon, authenticated;
+grant execute on function public.admin_delete_booking(text, date, text) to anon, authenticated;
+grant execute on function public.admin_add_pass(text, uuid, integer, integer, text, date, text) to anon, authenticated;
