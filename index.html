@@ -2442,7 +2442,7 @@
         btn.className = "pay-row";
         btn.innerHTML =
           '<div>' +
-            '<div class="class-title">' + escapeHtml(p.member) + ' 회원님 · ' + p.pass + '회권<span class="pay-method">' + escapeHtml(p.method) + '</span></div>' +
+            '<div class="class-title">' + escapeHtml(p.member) + ' 회원님 · ' + p.pass + '회권<span class="pay-method">' + escapeHtml(p.method) + '</span>' + (p.photo ? '<span class="pay-method" style="background:#FFF0F5;color:#EA648C;margin-left:4px;">📷 사진</span>' : '') + '</div>' +
             '<div class="class-meta">' + p.date + (p.memo ? ' · ' + escapeHtml(p.memo) : '') + '</div>' +
           '</div>' +
           '<div class="pay-amt">' + formatWon(p.amount) + '</div>';
@@ -2528,7 +2528,54 @@
         '<div class="field" style="margin:0"><label for="payAmount">결제 금액 (원)</label><input id="payAmount" type="number" inputmode="numeric" value="' + (parseInt(cur.amount, 10) || 0) + '"></div>' +
         '<div class="field" style="margin:0"><label for="payDate">결제일</label><input id="payDate" type="date" value="' + escapeHtml(cur.date) + '"></div>' +
       '</div>' +
-      '<div class="field"><label for="payMemo">메모 (선택)</label><input id="payMemo" type="text" placeholder="예: 재등록 할인 적용" value="' + escapeHtml(cur.memo || "") + '"></div>';
+      '<div class="field"><label for="payMemo">메모 (선택)</label><input id="payMemo" type="text" placeholder="예: 재등록 할인 적용" value="' + escapeHtml(cur.memo || "") + '"></div>' +
+      '<div class="field"><label for="payPhoto">사진 첨부 (영수증·이체 확인 등, 선택)</label>' +
+        '<input id="payPhoto" type="file" accept="image/*" style="width:100%;font-size:13px;padding:8px 0;">' +
+        '<div id="payPhotoPreviewWrap" style="margin-top:8px;' + (cur.photo ? '' : 'display:none;') + '">' +
+          '<img id="payPhotoPreview" src="' + (cur.photo || '') + '" alt="첨부 사진" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid #F2D7E2;background:#FFF9FB;">' +
+          '<button id="payPhotoRemove" type="button" style="margin-top:6px;padding:6px 12px;border-radius:10px;border:1px solid #F2D7E2;background:#fff;color:#D6456B;font-size:12px;font-weight:600;cursor:pointer;">사진 삭제</button>' +
+        '</div>' +
+      '</div>';
+
+    var currentPhoto = cur.photo || "";
+    var photoInput = document.getElementById("payPhoto");
+    var previewWrap = document.getElementById("payPhotoPreviewWrap");
+    var previewImg = document.getElementById("payPhotoPreview");
+    var removeBtn = document.getElementById("payPhotoRemove");
+
+    removeBtn.addEventListener("click", function () {
+      currentPhoto = "";
+      photoInput.value = "";
+      previewImg.src = "";
+      previewWrap.style.display = "none";
+    });
+
+    photoInput.addEventListener("change", function () {
+      var file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var maxW = 900;
+          var w = img.width;
+          var h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          var canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          currentPhoto = canvas.toDataURL("image/jpeg", 0.72);
+          previewImg.src = currentPhoto;
+          previewWrap.style.display = "block";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
 
     var passSel = document.getElementById("payPass");
     passSel.addEventListener("change", function () {
@@ -2580,7 +2627,8 @@
         pass: document.getElementById("payPass").value,
         amount: amt,
         method: document.getElementById("payMethod").value,
-        memo: document.getElementById("payMemo").value.trim()
+        memo: document.getElementById("payMemo").value.trim(),
+        photo: currentPhoto
       });
       closeSheet();
       showToast(name + " 회원님 결제가 저장됐어요!");
@@ -3187,7 +3235,7 @@
 
     var leftBtn = document.createElement("button");
     leftBtn.type = "button";
-    leftBtn.className = isEdit ? "btn danger" : "btn ghost";
+    leftBtn.className = isEdit ? "btn-warn" : "btn-secondary";
     leftBtn.textContent = isEdit ? "삭제" : "닫기";
     leftBtn.addEventListener("click", function () {
       if (isEdit) {
@@ -3201,7 +3249,7 @@
 
     var saveBtn = document.createElement("button");
     saveBtn.type = "button";
-    saveBtn.className = "btn primary";
+    saveBtn.className = "btn-primary";
     saveBtn.textContent = isEdit ? "수정 저장" : "회원 등록하기";
     saveBtn.addEventListener("click", function () {
       var name = document.getElementById("rosterName").value.trim();
