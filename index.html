@@ -2826,7 +2826,7 @@
         '<div class="time-col"><div class="start">' + escapeHtml(slot.time) + '</div><div class="dur">' + escapeHtml(slot.dur || "50분") + '</div></div>' +
         '<div class="info-col">' +
           '<div class="class-title">' + (isBooked ? escapeHtml(d.member) + ' 회원님' : '빈 시간 (예약 가능)') + '</div>' +
-          '<div class="class-meta">' + (isBooked ? (d.memo ? escapeHtml(d.memo) : '1:1 개인레슨') + (slot.custom ? ' · 30분 추가' : '') + ' · 프라이빗룸' : '탭해서 회원 예약 등록') + '</div>' +
+          '<div class="class-meta">' + (isBooked ? (d.memo ? escapeHtml(d.memo) : '1:1 개인레슨') + (slot.custom ? ' · 30분 추가' : '') : '탭해서 회원 예약 등록') + '</div>' +
         '</div>' +
         '<span class="status-badge ' + (isBooked ? sm.badge : 'status-add') + '">' + (isBooked ? (d.status === "scheduled" ? "예정" : sm.label) : '+ 등록') + '</span>';
       btn.addEventListener("click", function () { openAdminSheet(slot); });
