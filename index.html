@@ -1999,6 +1999,7 @@
       amount: parseInt(p && p.amount, 10) || 0,
       method: (p && p.method) || "카드",
       paid_at: (p && p.paid_at) || "",
+      expires_at: (p && p.expires_at) || "",
       memo: (p && p.memo) || "",
       photo: (p && p.photo) || ""
     };
@@ -2028,6 +2029,7 @@
           id: p.id,
           total_sessions: parseInt(p.total_sessions, 10) || 0,
           paid_at: p.paid_at || "",
+          expires_at: p.expires_at || "",
           memo: p.memo || ""
         };
       }),
@@ -3899,10 +3901,8 @@
       ? (state.adminData.passes.filter(function (p) { return p.member_id === cur.id; })[0] || null)
       : null;
     var expiryFieldHtml = latestPass
-      ? '<div class="detail-grid">' +
-          '<div class="field" style="margin:0;min-width:0;"><label for="rosterStart">시작일</label><input id="rosterStart" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:14px;" value="' + escapeHtml(latestPass.paid_at || "") + '"></div>' +
-          '<div class="field" style="margin:0;min-width:0;"><label for="rosterExpires">종료일 (선택)</label><input id="rosterExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:14px;" value="' + escapeHtml(latestPass.expires_at || "") + '"></div>' +
-        '</div>' +
+      ? '<div class="field"><label for="rosterStart">시작일</label><input id="rosterStart" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.paid_at || "") + '"></div>' +
+        '<div class="field"><label for="rosterExpires">종료일 (선택 · 비워 두면 회원 화면에 안 보여요)</label><input id="rosterExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.expires_at || "") + '"></div>' +
         '<div style="font-size:12px;color:#8D6E7B;margin:-6px 0 12px 2px;">' +
           (latestPass.expires_at
             ? ('현재 저장됨: ' + escapeHtml(String(latestPass.paid_at || "").replace(/-/g, ".")) + ' ~ ' + escapeHtml(String(latestPass.expires_at).replace(/-/g, ".")))
