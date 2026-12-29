@@ -2329,6 +2329,48 @@
     return months.sort();
   }
 
+  function getMemberCalendarMonths(entries, passes) {
+    var seen = {};
+    var months = [];
+    function add(ym) {
+      if (ym && /^\d{4}-\d{2}$/.test(ym) && !seen[ym]) {
+        seen[ym] = true;
+        months.push(ym);
+      }
+    }
+    var passMonths = (passes || []).map(function (p) {
+      return String(p.paid_at || p.date || "").slice(0, 7);
+    }).filter(function (ym) { return /^\d{4}-\d{2}$/.test(ym); }).sort();
+    var bookingMonths = (entries || []).map(function (e) {
+      return String((e.slot && e.slot.date) || e.lesson_date || "").slice(0, 7);
+    }).filter(function (ym) { return /^\d{4}-\d{2}$/.test(ym); }).sort();
+
+    if (passMonths.length > 0) {
+      var startYm = passMonths[0];
+      var endCandidates = [startYm].concat(passMonths, bookingMonths);
+      var todayYm = TODAY_ID.slice(0, 7);
+      if (todayYm >= startYm) endCandidates.push(todayYm);
+      var endYm = endCandidates.sort()[endCandidates.length - 1];
+      var curY = parseInt(startYm.slice(0, 4), 10);
+      var curM = parseInt(startYm.slice(5, 7), 10);
+      var endY = parseInt(endYm.slice(0, 4), 10);
+      var endM = parseInt(endYm.slice(5, 7), 10);
+      var guard = 0;
+      while ((curY < endY || (curY === endY && curM <= endM)) && guard < 24) {
+        add(curY + "-" + pad2(curM));
+        curM += 1;
+        if (curM > 12) { curM = 1; curY += 1; }
+        guard += 1;
+      }
+      bookingMonths.forEach(add);
+    } else if (bookingMonths.length > 0) {
+      bookingMonths.forEach(add);
+    } else {
+      add(TODAY_ID.slice(0, 7));
+    }
+    return months.sort();
+  }
+
   function chooseViewMonth(entries) {
     var cur = TODAY_ID.slice(0, 7);
     var months = (entries || []).map(function (e) {
@@ -2665,8 +2707,9 @@
     var box = $("memberMonthlySummary");
     if (!box) return;
     var entries = getMemberEntries();
-    var months = getEntryMonths(entries, true);
-    if (months.indexOf(state.viewMonth) === -1) state.viewMonth = chooseViewMonth(entries);
+    var memberPasses = (state.memberPortal && state.memberPortal.passes) ? state.memberPortal.passes : [];
+    var months = getMemberCalendarMonths(entries, memberPasses);
+    if (months.indexOf(state.viewMonth) === -1) state.viewMonth = months.indexOf(chooseViewMonth(entries)) !== -1 ? chooseViewMonth(entries) : months[0];
     var inMonth = entries.filter(function (e) { return e.slot.date.indexOf(state.viewMonth) === 0; });
 
     var tabsHtml = '<div class="month-tabs">' + months.map(function (ym) {
@@ -2838,8 +2881,10 @@
   function renderAdminMemberMonthlySheet(memberId) {
     var allForMember = getAdminEntries().filter(function (e) { return e.memberId === memberId; });
     var name = getMemberName(memberId);
-    var months = getEntryMonths(allForMember, true);
-    var activeYm = chooseViewMonth(allForMember);
+    var memberPasses = state.adminData ? state.adminData.passes.filter(function (p) { return p.member_id === memberId; }) : [];
+    var months = getMemberCalendarMonths(allForMember, memberPasses);
+    var preferred = chooseViewMonth(allForMember);
+    var activeYm = months.indexOf(preferred) !== -1 ? preferred : months[0];
 
     function draw() {
       if (months.indexOf(activeYm) === -1) activeYm = months[0] || TODAY_ID.slice(0, 7);
