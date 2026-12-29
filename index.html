@@ -1461,9 +1461,12 @@
       <h1>필라테스 샵 (이름 미정)</h1>
       <p>1:1 개인레슨 전용 · 샛별강사</p>
     </div>
-    <div class="mode-switch" role="tablist" aria-label="화면 전환">
-      <button class="mode-btn active" id="modeMember" type="button">회원</button>
-      <button class="mode-btn" id="modeAdmin" type="button">샛별강사</button>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button id="hardRefreshBtn" type="button" aria-label="새로고침" title="새로고침" style="width:34px;height:34px;border-radius:999px;border:1px solid #F2D7E2;background:#fff;color:#EA648C;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(234,100,140,0.08);">↻</button>
+      <div class="mode-switch" role="tablist" aria-label="화면 전환">
+        <button class="mode-btn active" id="modeMember" type="button">회원</button>
+        <button class="mode-btn" id="modeAdmin" type="button">샛별강사</button>
+      </div>
     </div>
   </header>
 
@@ -3316,6 +3319,12 @@
     syncLayout();
   }
 
+  document.getElementById("hardRefreshBtn").addEventListener("click", function () {
+    showToast("최신 화면으로 새로고침 중...");
+    setTimeout(function () {
+      window.location.replace(window.location.pathname + "?r=" + Date.now());
+    }, 150);
+  });
   document.getElementById("modeMember").addEventListener("click", function () {
     state.mode = "member";
     syncLayout();
