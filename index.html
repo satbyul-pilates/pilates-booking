@@ -2528,8 +2528,8 @@
         '</select></div>' +
       '</div>' +
       '<div class="detail-grid">' +
-        '<div class="field" style="margin:0"><label for="payAmount">결제 금액 (원)</label><input id="payAmount" type="number" inputmode="numeric" value="' + (parseInt(cur.amount, 10) || 0) + '"></div>' +
-        '<div class="field" style="margin:0"><label for="payDate">결제일</label><input id="payDate" type="date" value="' + escapeHtml(cur.date) + '"></div>' +
+        '<div class="field" style="margin:0;min-width:0;"><label for="payAmount">결제 금액 (원)</label><input id="payAmount" type="number" inputmode="numeric" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;" value="' + (parseInt(cur.amount, 10) || 0) + '"></div>' +
+        '<div class="field" style="margin:0;min-width:0;"><label for="payDate">결제일</label><input id="payDate" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;" value="' + escapeHtml(cur.date) + '"></div>' +
       '</div>' +
       '<div class="field"><label for="payMemo">메모 (선택)</label><input id="payMemo" type="text" placeholder="예: 재등록 할인 적용" value="' + escapeHtml(cur.memo || "") + '"></div>' +
       '<div class="field"><label for="payPhoto">사진 첨부 (영수증·이체 확인 등, 선택)</label>' +
