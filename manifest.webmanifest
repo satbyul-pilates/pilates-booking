@@ -1,0 +1,9 @@
+{
+  "name": "1:1 필라테스 예약",
+  "short_name": "필라테스 예약",
+  "description": "1:1 개인레슨 전용 필라테스 예약·수강권 확인 웹앱",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF9FB",
+  "theme_color": "#EA648C"
+}

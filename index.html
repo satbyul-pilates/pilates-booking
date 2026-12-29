@@ -1,0 +1,3164 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>필라테스 예약 시안</title>
+<style>
+  /*
+    세 가지 시안 후보:
+    1. 햇빛 드는 린넨·블러쉬 로즈 톤의 필라테스 스튜디오 시간표 보드
+    2. 스튜디오 벽돌 벽의 초크보드 수강 인원표
+    3. 파스텔 파우치 속 세라믹 회원권 카드
+
+    선택: 밝고 화사한 딸기우유·베이비핑크 1:1 스튜디오 보드.
+    - 회원 화면: 예약 확정된 날짜·시간과 잔여 횟수만 확인하는 보기 전용 화면.
+    - 관리자 화면: 샛별강사가 직접 회원 이름을 넣어 예약 등록·취소를 관리하는 화면.
+  */
+
+  :root {
+    --bg: #FFF9FB;
+    --surface: #FFFFFF;
+    --surface-2: #FFEFF4;
+    --ink: #361E27;
+    --ink-2: #7A5865;
+    --ink-3: #A68491;
+    --line: #F7DCE5;
+    --accent: #EA648C;
+    --accent-soft: #FFECF2;
+    --accent-ink: #FFFFFF;
+    --warn: #DF4B69;
+    --warn-soft: #FFE7EC;
+    --gold: #C87B5A;
+    --gold-soft: #FFF0E9;
+    --shadow: 0 10px 26px rgba(234, 100, 140, 0.14);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #261B20;
+      --surface: #32242A;
+      --surface-2: #412E36;
+      --ink: #FFF4F7;
+      --ink-2: #E2C5CF;
+      --ink-3: #B894A1;
+      --line: #4C363F;
+      --accent: #FF8FAF;
+      --accent-soft: #4A2935;
+      --accent-ink: #2A121B;
+      --warn: #FF869E;
+      --warn-soft: #4C2630;
+      --gold: #F5B89A;
+      --gold-soft: #453028;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  button, input, select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    border: 0;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: "Hahmlet", serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    word-break: keep-all;
+  }
+
+  .brand p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-2);
+    border-radius: 999px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .mode-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Summary pass card */
+  .pass-card {
+    background: linear-gradient(135deg, #FF93B3 0%, #FFB1C7 100%);
+    color: #3D1826;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pass-card::after {
+    content: "";
+    position: absolute;
+    right: -28px;
+    top: -36px;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    pointer-events: none;
+  }
+
+  .pass-title {
+    font-size: 13px;
+    opacity: 0.9;
+    font-weight: 600;
+  }
+
+  .pass-count {
+    font-family: "Hahmlet", serif;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.15;
+    margin-top: 2px;
+    letter-spacing: -0.02em;
+  }
+
+  .pass-sub {
+    font-size: 12px;
+    opacity: 0.88;
+    margin-top: 4px;
+  }
+
+  .pass-meta {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .pass-pill {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.52);
+    color: #3D1826;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pass-tabs {
+    display: inline-flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .pass-tab {
+    min-height: 32px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #5E283B;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  }
+
+  .pass-tab:active {
+    transform: scale(0.95);
+  }
+
+  .pass-tab.active {
+    background: #FFFFFF;
+    color: #D44774;
+    border-color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(130, 38, 69, 0.12);
+  }
+
+  /* Notice bar for member view */
+  .readonly-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  /* Layout grid */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 780px) {
+    .layout.member-grid {
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+      align-items: start;
+    }
+    .side-panel {
+      position: sticky;
+      top: 16px;
+    }
+  }
+
+  .col {
+    min-width: 0;
+  }
+
+  /* Date strip */
+  .date-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+
+  .date-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .date-chip {
+    flex: 0 0 auto;
+    min-width: 58px;
+    min-height: 66px;
+    padding: 10px 8px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .date-chip:active {
+    transform: scale(0.96);
+  }
+
+  .date-chip .dow {
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .date-chip .day {
+    font-family: "Hahmlet", serif;
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  .date-chip .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: transparent;
+  }
+
+  .date-chip.has-booking .dot {
+    background: var(--accent);
+  }
+
+  .date-chip.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .date-chip.active .dow {
+    color: var(--bg);
+    opacity: 0.78;
+  }
+
+  .date-chip.active.has-booking .dot {
+    background: #FF9DB8;
+  }
+
+  /* Section header */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 4px 0 10px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-family: "Hahmlet", serif;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .section-head span {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  /* Class cards */
+  .class-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .class-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    text-align: left;
+    width: 100%;
+    transition: transform 0.12s ease, border-color 0.18s ease;
+  }
+
+  .class-card:active {
+    transform: scale(0.985);
+  }
+
+  .class-card.is-booked {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .time-col .start {
+    font-family: "Hahmlet", serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .time-col .dur {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  .info-col {
+    min-width: 0;
+  }
+
+  .class-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 3px;
+    word-break: keep-all;
+  }
+
+  .class-meta {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .class-meta strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .status-badge {
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .status-booked {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .status-empty {
+    background: var(--surface-2);
+    color: var(--ink-2);
+  }
+
+  .status-add {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--line);
+  }
+
+  .status-present {
+    background: #E2F2E8;
+    color: #2B6E47;
+  }
+
+  .status-noshow {
+    background: #FDE5E5;
+    color: #B43838;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .status-present {
+      background: #23382C;
+      color: #8FD4AC;
+    }
+    .status-noshow {
+      background: #422326;
+      color: #F29A9A;
+    }
+  }
+
+  .att-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .att-btn {
+    min-height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .att-btn.active.scheduled {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .att-btn.active.present {
+    background: #E2F2E8;
+    border-color: #2B6E47;
+    color: #2B6E47;
+  }
+
+  .att-btn.active.noshow {
+    background: #FDE5E5;
+    border-color: #B43838;
+    color: #B43838;
+  }
+
+  .mg-chip.chip-present {
+    background: #E2F2E8;
+    border-color: #BFE2CC;
+    color: #2B6E47;
+  }
+
+  .mg-chip.chip-noshow {
+    background: #FDE5E5;
+    border-color: #F2BDBD;
+    color: #B43838;
+  }
+
+  .mc-cell.booked.mc-present {
+    background: #2B6E47;
+    color: #FFFFFF;
+  }
+
+  .mc-cell.booked.mc-noshow {
+    background: #C94A4A;
+    color: #FFFFFF;
+  }
+
+  /* Side panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .panel h3 {
+    margin: 0 0 12px;
+    font-family: "Hahmlet", serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .booking-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .booking-item:first-of-type {
+    border-top: 0;
+    padding-top: 2px;
+  }
+
+  .booking-item .b-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .booking-item .b-sub {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+
+  .b-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .empty {
+    padding: 20px 10px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  /* Admin KPIs */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 14px 12px;
+  }
+
+  .kpi .k-label {
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .kpi .k-val {
+    font-family: "Hahmlet", serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .admin-hint {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .sub-switch {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+    margin-bottom: 14px;
+  }
+
+  .sub-btn {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .sub-btn.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  .member-group-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    margin-bottom: 10px;
+  }
+
+  .mg-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .mg-name {
+    font-family: "Hahmlet", serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .mg-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .date-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .mg-chip {
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .mg-chip:active {
+    transform: scale(0.96);
+  }
+
+  .member-filter-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .member-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .member-search-input {
+    width: 100%;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 0 36px 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    outline: none;
+  }
+
+  .member-search-input::placeholder {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+
+  .member-search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .member-search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .member-search-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 6px;
+  }
+
+  .member-search-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 10px 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: left;
+  }
+
+  .member-search-item:active,
+  .member-search-item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .member-search-empty {
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  .mf-btn {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .mf-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .month-tabs {
+    display: inline-flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .month-tab {
+    min-height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .month-tab.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .mini-cal-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .mini-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .mini-cal-head h3 {
+    margin: 0;
+    font-family: "Hahmlet", serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .mini-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    text-align: center;
+  }
+
+  .mc-dow {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-3);
+    padding-bottom: 4px;
+  }
+
+  .mc-cell {
+    min-height: 38px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--ink-2);
+    position: relative;
+  }
+
+  .mc-cell.empty-cell {
+    visibility: hidden;
+  }
+
+  .mc-cell.booked {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+
+  .mc-cell.booked .mc-time {
+    font-size: 9px;
+    font-weight: 600;
+    opacity: 0.92;
+    line-height: 1;
+    margin-top: 1px;
+  }
+
+  .mg-card-clickable {
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+
+  .mg-card-clickable:active {
+    transform: scale(0.985);
+    border-color: var(--accent);
+  }
+
+  .sales-bar-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    margin-bottom: 14px;
+  }
+
+  .sales-bar-card h3 {
+    margin: 0 0 12px;
+    font-family: "Hahmlet", serif;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .sb-row {
+    margin-bottom: 10px;
+  }
+
+  .sb-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .sb-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+
+  .sb-track {
+    height: 8px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .sb-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .pay-row {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+  }
+
+  .pay-row:active {
+    transform: scale(0.985);
+  }
+
+  .pay-amt {
+    font-family: "Hahmlet", serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .pay-method {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    margin-left: 4px;
+  }
+
+  /* Bottom prompt link */
+  .customize-box {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .customize-box p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .customize-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Bottom tab bar */
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    z-index: 20;
+  }
+
+  .tab-btn {
+    flex: 1;
+    max-width: 180px;
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .tab-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* Sheet modal */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 16, 20, 0.48);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+
+  .backdrop.open {
+    display: flex;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow);
+    animation: slideUp 0.2s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(24px); opacity: 0.6; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line);
+    margin: 0 auto 14px;
+  }
+
+  .sheet h3 {
+    margin: 0;
+    font-family: "Hahmlet", serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .sheet-sub {
+    margin: 4px 0 16px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .detail-cell {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+  }
+
+  .detail-cell .d-lbl {
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .detail-cell .d-val {
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: 0 14px;
+    font-size: 15px;
+    outline: none;
+  }
+
+  .field input:focus, .field select:focus {
+    border-color: var(--accent);
+  }
+
+  .add-custom-btn {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .add-custom-btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn-group-inline {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .add-custom-btn.secondary {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--line);
+  }
+
+  .dow-picker {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .dow-pill {
+    min-height: 40px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .dow-pill.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .bulk-preview {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: var(--ink-2);
+    max-height: 110px;
+    overflow-y: auto;
+  }
+
+  .bulk-preview strong {
+    color: var(--ink);
+  }
+
+  .bulk-conflict {
+    color: var(--warn);
+    font-weight: 600;
+  }
+
+  .sheet-scroll {
+    max-height: 78vh;
+    overflow-y: auto;
+  }
+
+  .bulk-mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+
+  .bulk-mode-btn {
+    min-height: 36px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .bulk-mode-btn.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  .pick-cal-head {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .pick-cal-head .sun { color: #D9536A; }
+  .pick-cal-head .sat { color: #5474B4; }
+
+  .pick-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 2px;
+  }
+
+  .pick-date-empty {
+    min-height: 44px;
+  }
+
+  .pick-date-btn {
+    min-height: 44px;
+    padding: 4px 1px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .pick-date-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .pick-date-btn .pd-dow {
+    font-size: 10px;
+    opacity: 0.8;
+  }
+
+  .pick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .pick-row {
+    display: grid;
+    grid-template-columns: 1fr 112px auto;
+    gap: 8px;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .pick-row select {
+    min-height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  .pick-del {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--warn-soft);
+    color: var(--warn);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .sheet-note {
+    font-size: 12px;
+    color: var(--ink-2);
+    background: var(--surface-2);
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+
+  .sheet-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+  }
+
+  .sheet-actions.single {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-secondary {
+    min-height: 48px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .btn-primary {
+    min-height: 48px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .btn-warn {
+    min-height: 48px;
+    border-radius: 14px;
+    background: var(--warn);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+  <meta name="theme-color" content="#EA648C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="필라테스 예약">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>필라테스 샵 (이름 미정)</h1>
+      <p>1:1 개인레슨 전용 · 샛별강사</p>
+    </div>
+    <div class="mode-switch" role="tablist" aria-label="화면 전환">
+      <button class="mode-btn active" id="modeMember" type="button">회원</button>
+      <button class="mode-btn" id="modeAdmin" type="button">샛별강사</button>
+    </div>
+  </header>
+
+  <section class="pass-card" id="passBanner">
+    <div>
+      <div class="pass-title" id="passTitle">1:1 개인레슨 10회권</div>
+      <div class="pass-count" id="remainingCount">8회</div>
+      <div class="pass-tabs" id="previewPassTabs" role="tablist" aria-label="횟수권 미리보기">
+        <button class="pass-tab active" type="button" data-pass="10">10회</button>
+        <button class="pass-tab" type="button" data-pass="20">20회</button>
+        <button class="pass-tab" type="button" data-pass="30">30회</button>
+      </div>
+      <div class="pass-tabs hidden" id="memberPassTabs" role="tablist" aria-label="회원 수강권 선택"></div>
+    </div>
+    <div class="pass-meta">
+      <span class="pass-pill" id="upcomingBadge">예약 0건</span>
+    </div>
+  </section>
+
+  <!-- MEMBER VIEW (READ-ONLY) -->
+  <main id="memberView">
+    <div class="member-filter-bar" id="memberSelectBar" aria-label="회원 선택 미리보기"></div>
+
+    <div id="memberMonthlySummary" class="hidden"></div>
+
+    <div class="layout member-grid" id="memberScheduleLayout">
+      <div class="col" id="scheduleCol">
+        <div class="date-strip" id="dateStrip"></div>
+        <div class="section-head">
+          <h2 id="selectedDateLabel">12월 29일 (화)</h2>
+          <span id="memberDaySummary">예약 확인</span>
+        </div>
+        <div class="class-list" id="memberDayList"></div>
+      </div>
+
+      <aside class="col side-panel" id="bookingsCol">
+        <div class="panel">
+          <h3 id="memberAllHeading">전체 예약된 일정</h3>
+          <div id="myBookingsList"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ADMIN VIEW (INSTRUCTOR MANAGES BOOKINGS) -->
+  <main id="adminView" class="hidden">
+    <div class="admin-hint">
+      샛별강사 전용 화면이에요. 날짜별로 예약을 등록·취소하거나, <strong>회원별 보기</strong>로 한 회원의 모든 예약 날짜를 한눈에 볼 수 있어요.
+    </div>
+    <div class="sub-switch" role="tablist" aria-label="관리자 보기 전환">
+      <button class="sub-btn active" id="adminTabDate" type="button">날짜별 관리</button>
+      <button class="sub-btn" id="adminTabMember" type="button">회원별 보기</button>
+      <button class="sub-btn" id="adminTabSales" type="button">매출관리</button>
+    </div>
+
+    <div id="adminDateSection">
+      <div class="date-strip" id="adminDateStrip"></div>
+      <div class="kpi-grid" id="adminKpis"></div>
+      <div class="section-head">
+        <h2 id="adminDateLabel">수업 예약 관리</h2>
+        <div class="btn-group-inline">
+          <button class="add-custom-btn secondary" id="bulkAddBtn" type="button">한 달 일괄 예약</button>
+          <button class="add-custom-btn" id="addCustomBtn" type="button">+ 30분 추가</button>
+        </div>
+      </div>
+      <div class="class-list" id="adminClassList"></div>
+    </div>
+
+    <div id="adminMemberSection" class="hidden">
+      <div class="kpi-grid" id="adminMemberKpis"></div>
+      <div class="section-head">
+        <h2>회원별 전체 예약</h2>
+        <span>날짜 탭해서 수정·취소</span>
+      </div>
+      <div id="adminMemberGroups"></div>
+    </div>
+
+    <div id="adminSalesSection" class="hidden">
+      <div class="month-tabs" id="salesMonthTabs"></div>
+      <div class="kpi-grid" id="salesKpis"></div>
+      <div class="bulk-mode-tabs" role="tablist" aria-label="매출 보기 전환">
+        <button class="bulk-mode-btn active" id="salesTabList" type="button">결제 내역</button>
+        <button class="bulk-mode-btn" id="salesTabMember" type="button">회원별 매출</button>
+      </div>
+      <div id="salesListPane">
+        <div class="sales-bar-card">
+          <h3>수강권별 매출 비중</h3>
+          <div id="salesPassBars"></div>
+        </div>
+        <div class="section-head">
+          <h2>결제 내역</h2>
+          <button class="add-custom-btn" id="addPaymentBtn" type="button">+ 결제 등록</button>
+        </div>
+        <div class="class-list" id="salesList"></div>
+      </div>
+      <div id="salesMemberPane" class="hidden">
+        <div class="section-head">
+          <h2>회원별 누적 매출</h2>
+          <button class="add-custom-btn" id="addPaymentBtn2" type="button">+ 결제 등록</button>
+        </div>
+        <div id="salesMemberGroups"></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="customize-box">
+    <p>샵 이름, 실제 수업 시간대, 수강권 유효기간·가격 등을 알려주시면 바로 반영해 드릴게요.</p>
+    <a class="customize-link" href="prompt:필라테스 예약 미니앱에 우리 샵 이름과 실제 시간표·규정 반영해 주세요">내 샵 정보 반영하기</a>
+  </div>
+</div>
+
+<nav class="tabbar" id="memberTabbar" aria-label="하단 메뉴">
+  <button class="tab-btn active" id="tabSchedule" type="button">날짜별 확인</button>
+  <button class="tab-btn" id="tabBookings" type="button">전체 예약 <span class="tab-badge hidden" id="tabBadge">0</span></button>
+</nav>
+
+<div class="backdrop" id="sheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet sheet-scroll">
+    <div class="sheet-handle"></div>
+    <h3 id="sheetTitle"></h3>
+    <p class="sheet-sub" id="sheetSub"></p>
+    <div id="sheetBody"></div>
+    <div class="sheet-actions" id="sheetActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var PASS_INFO = {
+    10: { label: "1:1 개인레슨 10회권" },
+    20: { label: "1:1 개인레슨 20회권" },
+    30: { label: "1:1 개인레슨 30회권" }
+  };
+
+  // 2026-12-29 ~ 2027-02-26 (60 days) so 4-week and 8-week monthly bookings all fit cleanly
+  var DOW_KR = ["일", "월", "화", "수", "목", "금", "토"];
+  var DATES = [];
+  (function () {
+    var start = new Date(2026, 11, 29);
+    for (var i = 0; i < 60; i++) {
+      var dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      var y = dt.getFullYear();
+      var m = dt.getMonth() + 1;
+      var d = dt.getDate();
+      var mm = (m < 10 ? "0" : "") + m;
+      var dd = (d < 10 ? "0" : "") + d;
+      var dow = DOW_KR[dt.getDay()];
+      DATES.push({
+        id: y + "-" + mm + "-" + dd,
+        dow: dow,
+        dowIdx: dt.getDay(),
+        day: String(d),
+        shortLabel: m + "/" + d + "(" + dow + ")",
+        label: m + "월 " + d + "일 (" + dow + ")"
+      });
+    }
+  })();
+
+  // 1:1 personal lesson time slots: 09:00 ~ 21:00 every day
+  var HOURS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"];
+  var HALF_HOURS = [];
+  for (var hh = 9; hh <= 21; hh++) {
+    var hs = (hh < 10 ? "0" : "") + hh;
+    HALF_HOURS.push(hs + ":00");
+    if (hh < 21) HALF_HOURS.push(hs + ":30");
+  }
+
+  var DEFAULT_BOOKINGS = {
+    "2026-12-29_10:00": { member: "김민서", memo: "체형 교정 리포머" },
+    "2026-12-30_13:00": { member: "이수아", memo: "어깨·등 이완" },
+    "2027-01-02_10:00": { member: "박지민", memo: "전신 기구 필라테스" },
+    "2027-01-05_10:00": { member: "김다은", memo: "코어 & 밸런스" },
+    "2027-01-10_11:00": { member: "김다은", memo: "하체·골반 정렬" },
+    "2027-01-16_10:00": { member: "김다은", memo: "전신 체형 교정" },
+    "2027-01-21_14:00": { member: "김다은", memo: "어깨·등 이완" }
+  };
+
+  var BASE_SLOTS = [];
+  DATES.forEach(function (d) {
+    HOURS.forEach(function (h) {
+      var id = d.id + "_" + h;
+      var def = DEFAULT_BOOKINGS[id] || { member: "", memo: "" };
+      BASE_SLOTS.push({
+        id: id,
+        date: d.id,
+        time: h,
+        dur: "50분",
+        custom: false,
+        defaultMember: def.member,
+        defaultMemo: def.memo
+      });
+    });
+  });
+
+  // Per-slot persistence: "slot_<date>_<HH:MM>" -> { member, memo, status: "scheduled"|"present"|"noshow" }
+  function getAllSlotsForDate(dateId) {
+    var map = {};
+    BASE_SLOTS.forEach(function (s) {
+      if (s.date === dateId) map[s.time] = s;
+    });
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        var prefix = "slot_" + dateId + "_";
+        if (key && key.indexOf(prefix) === 0) {
+          var t = key.slice(prefix.length);
+          var raw = localStorage.getItem(key);
+          var parsed = raw ? JSON.parse(raw) : { member: "", memo: "", status: "scheduled" };
+          if (!map[t] && parsed && parsed.member) {
+            map[t] = {
+              id: dateId + "_" + t,
+              date: dateId,
+              time: t,
+              dur: "50분",
+              custom: true,
+              defaultMember: "",
+              defaultMemo: ""
+            };
+          }
+        }
+      }
+    } catch (e) {}
+    return Object.keys(map).sort().map(function (t) { return map[t]; });
+  }
+
+  function getAllSlots() {
+    var arr = [];
+    DATES.forEach(function (d) {
+      arr = arr.concat(getAllSlotsForDate(d.id));
+    });
+    return arr;
+  }
+
+  function getSlotData(slot) {
+    try {
+      var raw = localStorage.getItem("slot_" + slot.id);
+      if (raw !== null) {
+        var parsed = JSON.parse(raw);
+        if (!parsed.status) parsed.status = "scheduled";
+        return parsed;
+      }
+    } catch (e) {}
+    return { member: slot.defaultMember, memo: slot.defaultMemo, status: "scheduled" };
+  }
+
+  function setSlotData(slotId, member, memo, isCustom, status) {
+    try {
+      if (!member && isCustom) {
+        localStorage.removeItem("slot_" + slotId);
+      } else {
+        localStorage.setItem("slot_" + slotId, JSON.stringify({
+          member: member || "",
+          memo: memo || "",
+          status: status || "scheduled"
+        }));
+      }
+    } catch (e) {}
+  }
+
+  function statusMeta(st) {
+    if (st === "present") return { label: "출석", badge: "status-present", chip: "chip-present", mc: "mc-present" };
+    if (st === "noshow") return { label: "노쇼", badge: "status-noshow", chip: "chip-noshow", mc: "mc-noshow" };
+    return { label: "예약 확정", badge: "status-booked", chip: "", mc: "" };
+  }
+
+  function getSelectedPass() {
+    try {
+      var v = parseInt(localStorage.getItem("pass_total"), 10);
+      if (v === 10 || v === 20 || v === 30) return v;
+    } catch (e) {}
+    return 10;
+  }
+
+  function setSelectedPass(n) {
+    try { localStorage.setItem("pass_total", String(n)); } catch (e) {}
+  }
+
+  var state = {
+    mode: "member",
+    adminTab: "date",
+    tab: "schedule",
+    date: DATES[0].id,
+    activeMember: "김다은",
+    activePassId: "",
+    viewMonth: "2027-01",
+    salesMonth: "all",
+    salesTab: "list"
+  };
+
+  var DEFAULT_PAY_PRICES = { "10": 770000, "20": 1440000, "30": 2040000 };
+  var DEFAULT_PAYMENTS = [
+    { id: "pay_seed1", date: "2026-12-29", member: "김민서", pass: "10", amount: 770000, method: "카드", memo: "신규 등록" },
+    { id: "pay_seed2", date: "2026-12-30", member: "이수아", pass: "20", amount: 1440000, method: "계좌이체", memo: "재등록" },
+    { id: "pay_seed3", date: "2027-01-05", member: "김다은", pass: "20", amount: 1440000, method: "카드", memo: "20회 등록" }
+  ];
+
+  function getMemberPasses(memberName, usedTotal) {
+    var list = getPayments().filter(function (p) {
+      var n = parseInt(p.pass, 10);
+      return p.member === memberName && !isNaN(n) && n > 0;
+    }).sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    var leftToAssign = Math.max(0, usedTotal || 0);
+    return list.map(function (p, idx) {
+      var cap = parseInt(p.pass, 10);
+      var used = Math.min(cap, leftToAssign);
+      leftToAssign = Math.max(0, leftToAssign - used);
+      return {
+        id: p.id,
+        index: idx + 1,
+        date: p.date,
+        cap: cap,
+        used: used,
+        remaining: Math.max(0, cap - used),
+        isDone: used >= cap,
+        memo: p.memo || ""
+      };
+    });
+  }
+
+  function getPayments() {
+    var map = {};
+    DEFAULT_PAYMENTS.forEach(function (p) { map[p.id] = p; });
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key && key.indexOf("pay_") === 0) {
+          var raw = localStorage.getItem(key);
+          var parsed = raw ? JSON.parse(raw) : null;
+          if (parsed && parsed.deleted) {
+            delete map[key];
+          } else if (parsed && parsed.id) {
+            map[parsed.id] = parsed;
+          }
+        }
+      }
+    } catch (e) {}
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+      return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0);
+    });
+  }
+
+  function savePayment(item) {
+    try { localStorage.setItem(item.id, JSON.stringify(item)); } catch (e) {}
+  }
+
+  function deletePayment(id) {
+    try {
+      if (id.indexOf("pay_seed") === 0) {
+        localStorage.setItem(id, JSON.stringify({ id: id, deleted: true }));
+      } else {
+        localStorage.removeItem(id);
+      }
+    } catch (e) {}
+  }
+
+  function formatWon(n) {
+    var num = parseInt(n, 10) || 0;
+    return num.toLocaleString("ko-KR") + "원";
+  }
+
+  function getDateObj(dateId) {
+    for (var i = 0; i < DATES.length; i++) {
+      if (DATES[i].id === dateId) return DATES[i];
+    }
+    return DATES[0];
+  }
+
+  function getAllBooked() {
+    var arr = [];
+    getAllSlots().forEach(function (s) {
+      var d = getSlotData(s);
+      if (d.member) arr.push({ slot: s, member: d.member, memo: d.memo, status: d.status || "scheduled" });
+    });
+    return arr;
+  }
+
+  function getUniqueMembers() {
+    var seen = {};
+    var names = [];
+    getAllBooked().forEach(function (b) {
+      if (!seen[b.member]) {
+        seen[b.member] = true;
+        names.push(b.member);
+      }
+    });
+    return names.sort();
+  }
+
+  function getFilteredMemberBooked() {
+    var all = getAllBooked();
+    if (state.activeMember === "전체") return all;
+    return all.filter(function (b) { return b.member === state.activeMember; });
+  }
+
+  function hasBookingOnDate(dateId, memberFilter) {
+    var list = getAllSlotsForDate(dateId);
+    for (var i = 0; i < list.length; i++) {
+      var m = getSlotData(list[i]).member;
+      if (m && (!memberFilter || memberFilter === "전체" || m === memberFilter)) return true;
+    }
+    return false;
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function renderHeaderStats() {
+    var isSingleMember = state.activeMember !== "전체";
+    var booked = getFilteredMemberBooked();
+    var usedTotal = booked.filter(function (b) { return b.status === "present" || b.status === "noshow"; }).length;
+    var upcomingCount = booked.length - usedTotal;
+
+    var previewTabsEl = document.getElementById("previewPassTabs");
+    var memberTabsEl = document.getElementById("memberPassTabs");
+
+    if (isSingleMember) {
+      var passes = getMemberPasses(state.activeMember, usedTotal);
+      if (previewTabsEl) previewTabsEl.classList.add("hidden");
+
+      if (passes.length > 0) {
+        var visiblePasses = passes.filter(function (p) { return !p.isDone; });
+        var displayPasses = visiblePasses.length > 0 ? visiblePasses : [passes[passes.length - 1]];
+        var active = displayPasses.find(function (p) { return p.id === state.activePassId; });
+        if (!active) {
+          active = displayPasses[0];
+          state.activePassId = active.id;
+        }
+        var isCurrent = visiblePasses.length > 0 && active.id === visiblePasses[0].id;
+        var stateSuffix = active.isDone ? " (완료)" : (visiblePasses.length >= 2 ? (isCurrent ? " · 진행 중" : " · 대기") : "");
+        var titlePrefix = state.activeMember + " 회원님 · 1:1 개인레슨 " + active.cap + "회권" + stateSuffix;
+        document.getElementById("passTitle").textContent = titlePrefix;
+        document.getElementById("remainingCount").textContent = active.remaining + "회";
+        document.getElementById("upcomingBadge").textContent = active.isDone
+          ? ("완료 · " + active.cap + "/" + active.cap)
+          : (active.used > 0
+            ? ("사용 " + active.used + " · 예정 " + upcomingCount)
+            : ("예정 " + upcomingCount + "건"));
+
+        if (memberTabsEl) {
+          if (visiblePasses.length >= 2) {
+            memberTabsEl.classList.remove("hidden");
+            memberTabsEl.innerHTML = "";
+            visiblePasses.forEach(function (p, i) {
+              var tb = document.createElement("button");
+              tb.type = "button";
+              tb.className = "pass-tab" + (p.id === active.id ? " active" : "");
+              tb.textContent = (i === 0 ? "진행 · " : "대기 · ") + p.cap + "회";
+              tb.addEventListener("click", function () {
+                state.activePassId = p.id;
+                renderHeaderStats();
+              });
+              memberTabsEl.appendChild(tb);
+            });
+          } else {
+            memberTabsEl.classList.add("hidden");
+            memberTabsEl.innerHTML = "";
+          }
+        }
+      } else {
+        var fallbackPass = getSelectedPass();
+        document.getElementById("passTitle").textContent = state.activeMember + " 회원님 · 1:1 개인레슨 " + fallbackPass + "회권";
+        document.getElementById("remainingCount").textContent = Math.max(0, fallbackPass - usedTotal) + "회";
+        document.getElementById("upcomingBadge").textContent = usedTotal > 0
+          ? ("사용 " + usedTotal + " · 예정 " + upcomingCount)
+          : ("예정 " + upcomingCount + "건");
+        if (memberTabsEl) {
+          memberTabsEl.classList.add("hidden");
+          memberTabsEl.innerHTML = "";
+        }
+      }
+    } else {
+      var totalPass = getSelectedPass();
+      document.getElementById("passTitle").textContent = "1:1 개인레슨 " + totalPass + "회권";
+      document.getElementById("remainingCount").textContent = Math.max(0, totalPass - usedTotal) + "회";
+      document.getElementById("upcomingBadge").textContent = usedTotal > 0
+        ? ("사용 " + usedTotal + " · 예정 " + upcomingCount)
+        : ("예정 " + upcomingCount + "건");
+      if (previewTabsEl) previewTabsEl.classList.remove("hidden");
+      if (memberTabsEl) {
+        memberTabsEl.classList.add("hidden");
+        memberTabsEl.innerHTML = "";
+      }
+      document.querySelectorAll("#previewPassTabs .pass-tab").forEach(function (btn) {
+        btn.classList.toggle("active", parseInt(btn.getAttribute("data-pass"), 10) === totalPass);
+      });
+    }
+
+    var badge = document.getElementById("tabBadge");
+    if (upcomingCount > 0) {
+      badge.textContent = String(upcomingCount);
+      badge.classList.remove("hidden");
+    } else {
+      badge.classList.add("hidden");
+    }
+  }
+
+  function renderMemberSelectBar() {
+    var box = document.getElementById("memberSelectBar");
+    var members = getUniqueMembers();
+    if (state.activeMember !== "전체" && members.indexOf(state.activeMember) === -1) {
+      state.activeMember = "전체";
+    }
+    box.innerHTML = "";
+
+    var allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "mf-btn" + (state.activeMember === "전체" ? " active" : "");
+    allBtn.style.flexShrink = "0";
+    allBtn.style.minHeight = "40px";
+    allBtn.textContent = "전체 미리보기";
+    allBtn.addEventListener("click", function () {
+      state.activeMember = "전체";
+      state.activePassId = "";
+      renderAll();
+    });
+    box.appendChild(allBtn);
+
+    var wrap = document.createElement("div");
+    wrap.className = "member-search-wrap";
+
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "member-search-input";
+    input.placeholder = "회원 이름 검색";
+    input.value = state.activeMember === "전체" ? "" : state.activeMember;
+    input.setAttribute("aria-label", "회원 이름 검색");
+    wrap.appendChild(input);
+
+    var clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "member-search-clear" + (input.value ? "" : " hidden");
+    clearBtn.textContent = "×";
+    clearBtn.setAttribute("aria-label", "검색 지우기");
+    wrap.appendChild(clearBtn);
+
+    var dropdown = document.createElement("div");
+    dropdown.className = "member-search-dropdown hidden";
+    wrap.appendChild(dropdown);
+
+    function renderList(q) {
+      var query = (q || "").trim().toLowerCase();
+      var matches = members.filter(function (name) {
+        return !query || name.toLowerCase().indexOf(query) !== -1;
+      });
+      dropdown.innerHTML = "";
+      if (matches.length === 0) {
+        dropdown.innerHTML = '<div class="member-search-empty">일치하는 회원님이 없어요</div>';
+      } else {
+        matches.forEach(function (name) {
+          var item = document.createElement("button");
+          item.type = "button";
+          item.className = "member-search-item" + (state.activeMember === name ? " active" : "");
+          item.innerHTML = '<span>' + escapeHtml(name) + ' 회원님</span><span style="font-size:12px;color:var(--ink-3)">선택</span>';
+          item.addEventListener("mousedown", function (ev) {
+            ev.preventDefault();
+            state.activeMember = name;
+            state.activePassId = "";
+            dropdown.classList.add("hidden");
+            renderAll();
+          });
+          dropdown.appendChild(item);
+        });
+      }
+      dropdown.classList.remove("hidden");
+    }
+
+    input.addEventListener("focus", function () {
+      renderList(input.value === state.activeMember ? "" : input.value);
+    });
+
+    input.addEventListener("input", function () {
+      clearBtn.classList.toggle("hidden", !input.value);
+      renderList(input.value);
+    });
+
+    input.addEventListener("blur", function () {
+      setTimeout(function () {
+        dropdown.classList.add("hidden");
+        input.value = state.activeMember === "전체" ? "" : state.activeMember;
+        clearBtn.classList.toggle("hidden", !input.value);
+      }, 150);
+    });
+
+    clearBtn.addEventListener("mousedown", function (ev) {
+      ev.preventDefault();
+      input.value = "";
+      clearBtn.classList.add("hidden");
+      if (state.activeMember !== "전체") {
+        state.activeMember = "전체";
+        state.activePassId = "";
+        renderAll();
+      } else {
+        input.focus();
+        renderList("");
+      }
+    });
+
+    box.appendChild(wrap);
+  }
+
+  function renderDateStrip(containerId, memberFilter) {
+    var box = document.getElementById(containerId);
+    box.innerHTML = "";
+    DATES.forEach(function (d) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "date-chip" + (d.id === state.date ? " active" : "") + (hasBookingOnDate(d.id, memberFilter) ? " has-booking" : "");
+      btn.innerHTML = '<span class="dow">' + d.dow + '</span><span class="day">' + d.day + '</span><span class="dot"></span>';
+      btn.addEventListener("click", function () {
+        state.date = d.id;
+        renderAll();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderMemberDay() {
+    var dObj = getDateObj(state.date);
+    document.getElementById("selectedDateLabel").textContent = dObj.label;
+
+    var dayBooked = getAllSlotsForDate(state.date).filter(function (s) {
+      var m = getSlotData(s).member;
+      return !!m && (state.activeMember === "전체" || m === state.activeMember);
+    });
+
+    document.getElementById("memberDaySummary").textContent =
+      dayBooked.length > 0 ? "예약 " + dayBooked.length + "건 있음" : "예약 없음";
+
+    var box = document.getElementById("memberDayList");
+    box.innerHTML = "";
+
+    if (dayBooked.length === 0) {
+      box.innerHTML = '<div class="panel empty">이날 잡혀 있는 예약이 없어요.<br>예약을 원하시면 샛별강사에게 말씀해 주세요.</div>';
+      return;
+    }
+
+    dayBooked.forEach(function (slot) {
+      var d = getSlotData(slot);
+      var sm = statusMeta(d.status);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "class-card is-booked";
+      var who = state.activeMember === "전체" ? " (" + escapeHtml(d.member) + "님)" : "";
+      btn.innerHTML =
+        '<div class="time-col"><div class="start">' + slot.time + '</div><div class="dur">' + slot.dur + '</div></div>' +
+        '<div class="info-col"><div class="class-title">1:1 개인레슨' + who + '</div><div class="class-meta"><strong>샛별강사</strong>' + (d.memo ? ' · ' + escapeHtml(d.memo) : '') + ' · 프라이빗룸</div></div>' +
+        '<span class="status-badge ' + sm.badge + '">' + sm.label + '</span>';
+      btn.addEventListener("click", function () { openMemberDetail(slot); });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderAllBookingsPanel() {
+    var box = document.getElementById("myBookingsList");
+    var heading = document.getElementById("memberAllHeading");
+    heading.textContent = state.activeMember === "전체" ? "전체 예약된 일정" : state.activeMember + " 회원님 예약 일정";
+    var entries = getFilteredMemberBooked();
+    if (entries.length === 0) {
+      box.innerHTML = '<div class="empty">아직 확정된 예약이 없어요.<br>샛별강사가 예약을 등록하면 여기에 바로 표시돼요.</div>';
+      return;
+    }
+    box.innerHTML = "";
+    entries.forEach(function (entry) {
+      var slot = entry.slot;
+      var dObj = getDateObj(slot.date);
+      var sm = statusMeta(entry.status);
+      var row = document.createElement("div");
+      row.className = "booking-item";
+      var who = state.activeMember === "전체" ? " · " + escapeHtml(entry.member) + "님" : "";
+      row.innerHTML =
+        '<div><div class="b-title">' + dObj.shortLabel + ' ' + slot.time + '</div><div class="b-sub">1:1 개인레슨' + who + (entry.memo ? ' · ' + escapeHtml(entry.memo) : '') + '</div></div>' +
+        '<span class="status-badge ' + sm.badge + '" style="min-height:28px;padding:0 10px;font-size:11px">' + sm.label + '</span>';
+      box.appendChild(row);
+    });
+  }
+
+  function renderAdminView() {
+    document.getElementById("adminTabDate").classList.toggle("active", state.adminTab === "date");
+    document.getElementById("adminTabMember").classList.toggle("active", state.adminTab === "member");
+    document.getElementById("adminTabSales").classList.toggle("active", state.adminTab === "sales");
+    document.getElementById("adminDateSection").classList.toggle("hidden", state.adminTab !== "date");
+    document.getElementById("adminMemberSection").classList.toggle("hidden", state.adminTab !== "member");
+    document.getElementById("adminSalesSection").classList.toggle("hidden", state.adminTab !== "sales");
+
+    if (state.adminTab === "member") {
+      renderAdminMemberGroups();
+      return;
+    }
+    if (state.adminTab === "sales") {
+      renderSalesView();
+      return;
+    }
+
+    renderDateStrip("adminDateStrip", "전체");
+    var daySlots = getAllSlotsForDate(state.date);
+    var bookedCount = 0;
+    daySlots.forEach(function (s) { if (getSlotData(s).member) bookedCount++; });
+
+    document.getElementById("adminKpis").innerHTML =
+      '<div class="kpi"><div class="k-label">이날 예약</div><div class="k-val">' + bookedCount + '건</div></div>' +
+      '<div class="kpi"><div class="k-label">빈 시간</div><div class="k-val">' + (daySlots.length - bookedCount) + '개</div></div>' +
+      '<div class="kpi"><div class="k-label">전체 예약</div><div class="k-val">' + getAllBooked().length + '건</div></div>';
+
+    document.getElementById("adminDateLabel").textContent = getDateObj(state.date).label + " 예약";
+    var box = document.getElementById("adminClassList");
+    box.innerHTML = "";
+
+    daySlots.forEach(function (slot) {
+      var d = getSlotData(slot);
+      var isBooked = !!d.member;
+      var sm = statusMeta(d.status);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "class-card" + (isBooked ? " is-booked" : "");
+      btn.innerHTML =
+        '<div class="time-col"><div class="start">' + slot.time + '</div><div class="dur">' + slot.dur + '</div></div>' +
+        '<div class="info-col">' +
+          '<div class="class-title">' + (isBooked ? escapeHtml(d.member) + ' 회원님' : '빈 시간 (예약 가능)') + '</div>' +
+          '<div class="class-meta">' + (isBooked ? (d.memo ? escapeHtml(d.memo) : '1:1 개인레슨') + (slot.custom ? ' · 30분 추가' : '') + ' · 프라이빗룸' : '탭해서 회원 예약 등록') + '</div>' +
+        '</div>' +
+        '<span class="status-badge ' + (isBooked ? sm.badge : 'status-add') + '">' + (isBooked ? (d.status === "scheduled" ? "예정" : sm.label) : '+ 등록') + '</span>';
+      btn.addEventListener("click", function () { openAdminSheet(slot); });
+      box.appendChild(btn);
+    });
+  }
+
+  function buildMonthCalendarHtml(yearMonth, entries) {
+    var parts = yearMonth.split("-");
+    var year = parseInt(parts[0], 10);
+    var month = parseInt(parts[1], 10); // 1-based
+    var firstDow = new Date(year, month - 1, 1).getDay();
+    var daysInMonth = new Date(year, month, 0).getDate();
+
+    var byDay = {};
+    entries.forEach(function (e) {
+      if (e.slot.date.indexOf(yearMonth) === 0) {
+        var dayNum = parseInt(e.slot.date.slice(8, 10), 10);
+        if (!byDay[dayNum]) byDay[dayNum] = [];
+        byDay[dayNum].push(e);
+      }
+    });
+
+    var html = '<div class="mini-cal-grid">';
+    ["일", "월", "화", "수", "목", "금", "토"].forEach(function (dw) {
+      html += '<div class="mc-dow">' + dw + '</div>';
+    });
+    for (var b = 0; b < firstDow; b++) {
+      html += '<div class="mc-cell empty-cell"></div>';
+    }
+    for (var d = 1; d <= daysInMonth; d++) {
+      var list = byDay[d];
+      if (list && list.length > 0) {
+        var sm = statusMeta(list[0].status);
+        html += '<div class="mc-cell booked ' + sm.mc + '"><span>' + d + '</span><span class="mc-time">' + (list[0].status === "noshow" ? "노쇼" : (list[0].status === "present" ? "출석" : list[0].slot.time)) + '</span></div>';
+      } else {
+        html += '<div class="mc-cell"><span>' + d + '</span></div>';
+      }
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderMemberMonthlySummary() {
+    var box = document.getElementById("memberMonthlySummary");
+    var schedLayout = document.getElementById("memberScheduleLayout");
+    if (state.activeMember === "전체") {
+      box.classList.add("hidden");
+      schedLayout.classList.remove("hidden");
+      return;
+    }
+
+    var allForMember = getFilteredMemberBooked();
+    var months = ["2026-12", "2027-01", "2027-02"];
+    var monthLabels = { "2026-12": "12월", "2027-01": "1월", "2027-02": "2월" };
+    var inMonth = allForMember.filter(function (e) { return e.slot.date.indexOf(state.viewMonth) === 0; });
+
+    box.classList.remove("hidden");
+    schedLayout.classList.add("hidden");
+
+    var tabsHtml = '<div class="month-tabs">' + months.map(function (ym) {
+      var cnt = allForMember.filter(function (e) { return e.slot.date.indexOf(ym) === 0; }).length;
+      return '<button type="button" class="month-tab' + (state.viewMonth === ym ? ' active' : '') + '" data-ym="' + ym + '">' + monthLabels[ym] + (cnt > 0 ? ' (' + cnt + ')' : '') + '</button>';
+    }).join("") + '</div>';
+
+    var listHtml = "";
+    if (inMonth.length === 0) {
+      listHtml = '<div class="empty">' + monthLabels[state.viewMonth] + '에 잡힌 예약이 없어요.</div>';
+    } else {
+      listHtml = inMonth.map(function (entry) {
+        var dObj = getDateObj(entry.slot.date);
+        var sm = statusMeta(entry.status);
+        return '<div class="booking-item">' +
+          '<div><div class="b-title">' + dObj.label + ' · ' + entry.slot.time + '</div>' +
+          '<div class="b-sub">1:1 개인레슨 · 샛별강사' + (entry.memo ? ' · ' + escapeHtml(entry.memo) : '') + '</div></div>' +
+          '<span class="status-badge ' + sm.badge + '" style="min-height:28px;padding:0 10px;font-size:11px">' + sm.label + '</span></div>';
+      }).join("");
+    }
+
+    box.innerHTML =
+      tabsHtml +
+      '<div class="mini-cal-card">' +
+        '<div class="mini-cal-head"><h3>' + escapeHtml(state.activeMember) + '님 · ' + monthLabels[state.viewMonth] + ' 예약 달력</h3><span class="mg-count">' + inMonth.length + '건</span></div>' +
+        buildMonthCalendarHtml(state.viewMonth, inMonth) +
+      '</div>' +
+      '<div class="panel">' +
+        '<h3>' + monthLabels[state.viewMonth] + ' 예약된 날짜 한눈에 보기</h3>' +
+        listHtml +
+      '</div>';
+
+    box.querySelectorAll(".month-tab").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.viewMonth = btn.getAttribute("data-ym");
+        renderMemberMonthlySummary();
+      });
+    });
+  }
+
+  function renderAdminMemberMonthlySheet(memberName) {
+    var allForMember = getAllBooked().filter(function (e) { return e.member === memberName; });
+    var months = ["2026-12", "2027-01", "2027-02"];
+    var monthLabels = { "2026-12": "12월", "2027-01": "1월", "2027-02": "2월" };
+    var activeYm = "2027-01";
+
+    function draw() {
+      var inMonth = allForMember.filter(function (e) { return e.slot.date.indexOf(activeYm) === 0; });
+      document.getElementById("sheetTitle").textContent = memberName + "님 예약 한눈에 보기";
+      document.getElementById("sheetSub").textContent = "전체 " + allForMember.length + "건 · " + monthLabels[activeYm] + " " + inMonth.length + "건";
+
+      var tabsHtml = '<div class="month-tabs">' + months.map(function (ym) {
+        var cnt = allForMember.filter(function (e) { return e.slot.date.indexOf(ym) === 0; }).length;
+        return '<button type="button" class="month-tab' + (activeYm === ym ? ' active' : '') + '" data-ym="' + ym + '">' + monthLabels[ym] + (cnt > 0 ? ' (' + cnt + ')' : '') + '</button>';
+      }).join("") + '</div>';
+
+      var chipsHtml = inMonth.length === 0
+        ? '<div class="empty">' + monthLabels[activeYm] + ' 예약이 없어요.</div>'
+        : '<div class="date-chips-wrap" style="margin-top:12px">' + inMonth.map(function (e) {
+            var sm = statusMeta(e.status);
+            var tag = e.status === "present" ? " · 출석" : (e.status === "noshow" ? " · 노쇼" : "");
+            return '<button type="button" class="mg-chip ' + sm.chip + '" data-sid="' + e.slot.id + '">' + getDateObj(e.slot.date).shortLabel + ' ' + e.slot.time + tag + '</button>';
+          }).join("") + '</div>';
+
+      document.getElementById("sheetBody").innerHTML =
+        tabsHtml +
+        '<div class="mini-cal-card" style="margin-bottom:0">' + buildMonthCalendarHtml(activeYm, inMonth) + '</div>' +
+        chipsHtml;
+
+      document.getElementById("sheetBody").querySelectorAll(".month-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeYm = btn.getAttribute("data-ym");
+          draw();
+        });
+      });
+      document.getElementById("sheetBody").querySelectorAll(".mg-chip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var sid = btn.getAttribute("data-sid");
+          var match = allForMember.find(function (e) { return e.slot.id === sid; });
+          if (match) openAdminSheet(match.slot);
+        });
+      });
+    }
+
+    var actions = document.getElementById("sheetActions");
+    actions.className = "sheet-actions single";
+    actions.innerHTML = "";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "btn-primary";
+    closeBtn.textContent = "닫기";
+    closeBtn.addEventListener("click", closeSheet);
+    actions.appendChild(closeBtn);
+
+    draw();
+    document.getElementById("sheetBackdrop").classList.add("open");
+  }
+
+  function renderSalesView() {
+    var allPays = getPayments();
+    var months = [
+      { id: "all", lbl: "전체" },
+      { id: "2026-12", lbl: "12월" },
+      { id: "2027-01", lbl: "1월" },
+      { id: "2027-02", lbl: "2월" }
+    ];
+
+    var tabBox = document.getElementById("salesMonthTabs");
+    tabBox.innerHTML = "";
+    months.forEach(function (m) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "month-tab" + (state.salesMonth === m.id ? " active" : "");
+      btn.textContent = m.lbl;
+      btn.addEventListener("click", function () {
+        state.salesMonth = m.id;
+        renderSalesView();
+      });
+      tabBox.appendChild(btn);
+    });
+
+    var filtered = state.salesMonth === "all"
+      ? allPays
+      : allPays.filter(function (p) { return p.date.indexOf(state.salesMonth) === 0; });
+
+    var totalAmt = 0;
+    var byPass = { "10": 0, "20": 0, "30": 0 };
+    var countPass = { "10": 0, "20": 0, "30": 0 };
+    var cardAmt = 0;
+
+    filtered.forEach(function (p) {
+      var amt = parseInt(p.amount, 10) || 0;
+      totalAmt += amt;
+      if (byPass[p.pass] !== undefined) {
+        byPass[p.pass] += amt;
+        countPass[p.pass] += 1;
+      }
+      if (p.method === "카드") cardAmt += amt;
+    });
+
+    document.getElementById("salesTabList").classList.toggle("active", state.salesTab === "list");
+    document.getElementById("salesTabMember").classList.toggle("active", state.salesTab === "member");
+    document.getElementById("salesListPane").classList.toggle("hidden", state.salesTab !== "list");
+    document.getElementById("salesMemberPane").classList.toggle("hidden", state.salesTab !== "member");
+
+    var kpiEl = document.getElementById("salesKpis");
+    kpiEl.innerHTML =
+      '<div class="kpi"><div class="k-label">총 매출</div><div class="k-val" style="font-size:17px">' + Math.round(totalAmt / 10000).toLocaleString("ko-KR") + '만원</div></div>' +
+      '<div class="kpi"><div class="k-label">결제 건수</div><div class="k-val">' + filtered.length + '건</div></div>' +
+      '<div class="kpi"><div class="k-label">카드 비중</div><div class="k-val">' + (totalAmt > 0 ? Math.round((cardAmt / totalAmt) * 100) : 0) + '%</div></div>';
+
+    var barBox = document.getElementById("salesPassBars");
+    barBox.innerHTML = ["10", "20", "30"].map(function (k) {
+      var pct = totalAmt > 0 ? Math.round((byPass[k] / totalAmt) * 100) : 0;
+      return '<div class="sb-row">' +
+        '<div class="sb-top"><strong>' + k + '회권 (' + countPass[k] + '건)</strong><span>' + formatWon(byPass[k]) + ' · ' + pct + '%</span></div>' +
+        '<div class="sb-track"><div class="sb-fill" style="width:' + pct + '%"></div></div>' +
+      '</div>';
+    }).join("");
+
+    var listBox = document.getElementById("salesList");
+    listBox.innerHTML = "";
+    if (filtered.length === 0) {
+      listBox.innerHTML = '<div class="panel empty">이 기간에 등록된 결제 내역이 없어요.</div>';
+    } else {
+      filtered.forEach(function (p) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pay-row";
+        btn.innerHTML =
+          '<div>' +
+            '<div class="class-title">' + escapeHtml(p.member) + ' 회원님 · ' + p.pass + '회권<span class="pay-method">' + escapeHtml(p.method) + '</span></div>' +
+            '<div class="class-meta">' + p.date + (p.memo ? ' · ' + escapeHtml(p.memo) : '') + '</div>' +
+          '</div>' +
+          '<div class="pay-amt">' + formatWon(p.amount) + '</div>';
+        btn.addEventListener("click", function () { openPaymentSheet(p); });
+        listBox.appendChild(btn);
+      });
+    }
+
+    // Member-grouped revenue view
+    var mGroups = {};
+    filtered.forEach(function (p) {
+      if (!mGroups[p.member]) mGroups[p.member] = { member: p.member, total: 0, items: [] };
+      mGroups[p.member].total += (parseInt(p.amount, 10) || 0);
+      mGroups[p.member].items.push(p);
+    });
+    var sortedMembers = Object.keys(mGroups).map(function (k) { return mGroups[k]; }).sort(function (a, b) {
+      return b.total - a.total;
+    });
+
+    var mBox = document.getElementById("salesMemberGroups");
+    mBox.innerHTML = "";
+    if (sortedMembers.length === 0) {
+      mBox.innerHTML = '<div class="panel empty">이 기간에 등록된 회원별 매출이 없어요.</div>';
+      return;
+    }
+
+    sortedMembers.forEach(function (g) {
+      var sharePct = totalAmt > 0 ? Math.round((g.total / totalAmt) * 100) : 0;
+      var card = document.createElement("div");
+      card.className = "member-group-card";
+      card.innerHTML =
+        '<div class="mg-head">' +
+          '<div class="mg-name">' + escapeHtml(g.member) + ' 회원님</div>' +
+          '<span class="mg-count">' + g.items.length + '건 · ' + sharePct + '%</span>' +
+        '</div>' +
+        '<div class="sb-top" style="margin-bottom:6px"><strong>누적 결제</strong><span class="pay-amt" style="font-size:16px">' + formatWon(g.total) + '</span></div>' +
+        '<div class="sb-track" style="margin-bottom:10px"><div class="sb-fill" style="width:' + sharePct + '%"></div></div>';
+
+      var wrap = document.createElement("div");
+      wrap.className = "date-chips-wrap";
+      g.items.forEach(function (p) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "mg-chip";
+        chip.textContent = p.date.slice(5).replace("-", "/") + " · " + p.pass + "회 · " + Math.round((parseInt(p.amount, 10) || 0) / 10000) + "만 (" + p.method + ")";
+        chip.addEventListener("click", function () { openPaymentSheet(p); });
+        wrap.appendChild(chip);
+      });
+      card.appendChild(wrap);
+      mBox.appendChild(card);
+    });
+  }
+
+  function openPaymentSheet(existing) {
+    var isEdit = !!existing;
+    var cur = existing || {
+      id: "pay_" + Date.now(),
+      date: state.date,
+      member: "",
+      pass: "10",
+      amount: DEFAULT_PAY_PRICES["10"],
+      method: "카드",
+      memo: ""
+    };
+
+    document.getElementById("sheetTitle").textContent = isEdit ? "결제 내역 수정 · 삭제" : "새 결제 등록";
+    document.getElementById("sheetSub").textContent = "수강권 결제 금액과 결제 수단을 기록해 매출을 관리해요.";
+    document.getElementById("sheetBody").innerHTML =
+      '<div class="field"><label for="payMember">회원 이름</label><input id="payMember" type="text" placeholder="예: 김다은" value="' + escapeHtml(cur.member) + '"></div>' +
+      '<div class="detail-grid">' +
+        '<div class="field" style="margin:0"><label for="payPass">수강권</label><select id="payPass">' +
+          '<option value="10"' + (cur.pass === "10" ? " selected" : "") + '>10회권</option>' +
+          '<option value="20"' + (cur.pass === "20" ? " selected" : "") + '>20회권</option>' +
+          '<option value="30"' + (cur.pass === "30" ? " selected" : "") + '>30회권</option>' +
+        '</select></div>' +
+        '<div class="field" style="margin:0"><label for="payMethod">결제 수단</label><select id="payMethod">' +
+          '<option value="카드"' + (cur.method === "카드" ? " selected" : "") + '>카드</option>' +
+          '<option value="계좌이체"' + (cur.method === "계좌이체" ? " selected" : "") + '>계좌이체</option>' +
+          '<option value="현금"' + (cur.method === "현금" ? " selected" : "") + '>현금</option>' +
+        '</select></div>' +
+      '</div>' +
+      '<div class="detail-grid">' +
+        '<div class="field" style="margin:0"><label for="payAmount">결제 금액 (원)</label><input id="payAmount" type="number" inputmode="numeric" value="' + (parseInt(cur.amount, 10) || 0) + '"></div>' +
+        '<div class="field" style="margin:0"><label for="payDate">결제일</label><input id="payDate" type="date" value="' + escapeHtml(cur.date) + '"></div>' +
+      '</div>' +
+      '<div class="field"><label for="payMemo">메모 (선택)</label><input id="payMemo" type="text" placeholder="예: 재등록 할인 적용" value="' + escapeHtml(cur.memo || "") + '"></div>';
+
+    var passSel = document.getElementById("payPass");
+    passSel.addEventListener("change", function () {
+      if (!isEdit) {
+        document.getElementById("payAmount").value = DEFAULT_PAY_PRICES[passSel.value] || 0;
+      }
+    });
+
+    var actions = document.getElementById("sheetActions");
+    actions.className = "sheet-actions";
+    actions.innerHTML = "";
+
+    var leftBtn = document.createElement("button");
+    leftBtn.type = "button";
+    if (isEdit) {
+      leftBtn.className = "btn-warn";
+      leftBtn.textContent = "삭제";
+      leftBtn.addEventListener("click", function () {
+        deletePayment(cur.id);
+        closeSheet();
+        showToast("결제 내역이 삭제됐어요");
+        renderSalesView();
+      });
+    } else {
+      leftBtn.className = "btn-secondary";
+      leftBtn.textContent = "닫기";
+      leftBtn.addEventListener("click", closeSheet);
+    }
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "btn-primary";
+    saveBtn.textContent = isEdit ? "수정 저장" : "결제 등록하기";
+    saveBtn.addEventListener("click", function () {
+      var name = document.getElementById("payMember").value.trim();
+      var amt = parseInt(document.getElementById("payAmount").value, 10) || 0;
+      if (!name) {
+        showToast("회원 이름을 입력해 주세요");
+        return;
+      }
+      if (amt <= 0) {
+        showToast("결제 금액을 입력해 주세요");
+        return;
+      }
+      savePayment({
+        id: cur.id,
+        date: document.getElementById("payDate").value || state.date,
+        member: name,
+        pass: document.getElementById("payPass").value,
+        amount: amt,
+        method: document.getElementById("payMethod").value,
+        memo: document.getElementById("payMemo").value.trim()
+      });
+      closeSheet();
+      showToast(name + " 회원님 결제가 저장됐어요!");
+      renderSalesView();
+    });
+
+    actions.appendChild(leftBtn);
+    actions.appendChild(saveBtn);
+    document.getElementById("sheetBackdrop").classList.add("open");
+  }
+
+  function renderAdminMemberGroups() {
+    var all = getAllBooked();
+    var groups = {};
+    all.forEach(function (entry) {
+      if (!groups[entry.member]) groups[entry.member] = [];
+      groups[entry.member].push(entry);
+    });
+
+    var names = Object.keys(groups).sort();
+    document.getElementById("adminMemberKpis").innerHTML =
+      '<div class="kpi"><div class="k-label">예약 회원</div><div class="k-val">' + names.length + '명</div></div>' +
+      '<div class="kpi"><div class="k-label">총 예약</div><div class="k-val">' + all.length + '건</div></div>' +
+      '<div class="kpi"><div class="k-label">평균 횟수</div><div class="k-val">' + (names.length ? (all.length / names.length).toFixed(1) : "0") + '회</div></div>';
+
+    var box = document.getElementById("adminMemberGroups");
+    box.innerHTML = "";
+    if (names.length === 0) {
+      box.innerHTML = '<div class="panel empty">등록된 회원 예약이 아직 없어요.</div>';
+      return;
+    }
+
+    names.forEach(function (name) {
+      var list = groups[name];
+      var pCnt = list.filter(function (e) { return e.status === "present"; }).length;
+      var nCnt = list.filter(function (e) { return e.status === "noshow"; }).length;
+      var statParts = [];
+      if (pCnt > 0) statParts.push("출석 " + pCnt);
+      if (nCnt > 0) statParts.push("노쇼 " + nCnt);
+      statParts.push("총 " + list.length + "건");
+
+      var card = document.createElement("div");
+      card.className = "member-group-card mg-card-clickable";
+
+      var head = document.createElement("div");
+      head.className = "mg-head";
+      head.innerHTML = '<div class="mg-name">' + escapeHtml(name) + ' 회원님</div><span class="mg-count">' + statParts.join(" · ") + '</span>';
+      card.appendChild(head);
+
+      var wrap = document.createElement("div");
+      wrap.className = "date-chips-wrap";
+      list.forEach(function (entry) {
+        var dObj = getDateObj(entry.slot.date);
+        var sm = statusMeta(entry.status);
+        var tag = entry.status === "present" ? " · 출석" : (entry.status === "noshow" ? " · 노쇼" : "");
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "mg-chip " + sm.chip;
+        chip.textContent = dObj.shortLabel + " " + entry.slot.time + tag;
+        chip.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          openAdminSheet(entry.slot);
+        });
+        wrap.appendChild(chip);
+      });
+      card.appendChild(wrap);
+      card.addEventListener("click", function () { renderAdminMemberMonthlySheet(name); });
+      box.appendChild(card);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function openMemberDetail(slot) {
+    var d = getSlotData(slot);
+    var dObj = getDateObj(slot.date);
+    document.getElementById("sheetTitle").textContent = "예약 확정 안내";
+    document.getElementById("sheetSub").textContent = dObj.label + " · " + slot.time + " (" + slot.dur + ")";
+    document.getElementById("sheetBody").innerHTML =
+      '<div class="detail-grid">' +
+        '<div class="detail-cell"><div class="d-lbl">강사</div><div class="d-val">샛별강사</div></div>' +
+        '<div class="detail-cell"><div class="d-lbl">수업 형태</div><div class="d-val">1:1 개인레슨</div></div>' +
+        '<div class="detail-cell"><div class="d-lbl">수업 내용</div><div class="d-val">' + escapeHtml(d.memo || "맞춤 개인레슨") + '</div></div>' +
+        '<div class="detail-cell"><div class="d-lbl">공간</div><div class="d-val">프라이빗룸</div></div>' +
+      '</div>' +
+      '<div class="sheet-note">예약 확인 전용 화면이에요. 시간 변경이나 취소는 샛별강사에게 직접 연락해 주세요.</div>';
+
+    var actions = document.getElementById("sheetActions");
+    actions.className = "sheet-actions single";
+    actions.innerHTML = "";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "btn-primary";
+    closeBtn.textContent = "확인";
+    closeBtn.addEventListener("click", closeSheet);
+    actions.appendChild(closeBtn);
+    document.getElementById("sheetBackdrop").classList.add("open");
+  }
+
+  function openAdminSheet(slot) {
+    var d = getSlotData(slot);
+    var dObj = getDateObj(slot.date);
+    var isBooked = !!d.member;
+    var selectedStatus = d.status || "scheduled";
+
+    document.getElementById("sheetTitle").textContent = isBooked ? "출결 · 예약 수정" : "회원 예약 등록";
+    document.getElementById("sheetSub").textContent = dObj.label + " · " + slot.time + " (샛별강사 1:1)";
+
+    var attHtml = isBooked
+      ? '<div class="field"><label>출결 상태</label><div class="att-picker" id="attPicker">' +
+          '<button type="button" class="att-btn scheduled' + (selectedStatus === "scheduled" ? " active" : "") + '" data-st="scheduled">예정</button>' +
+          '<button type="button" class="att-btn present' + (selectedStatus === "present" ? " active" : "") + '" data-st="present">출석</button>' +
+          '<button type="button" class="att-btn noshow' + (selectedStatus === "noshow" ? " active" : "") + '" data-st="noshow">노쇼</button>' +
+        '</div></div>'
+      : '';
+
+    document.getElementById("sheetBody").innerHTML =
+      attHtml +
+      '<div class="field"><label for="memberNameInput">회원 이름</label><input id="memberNameInput" type="text" placeholder="예: 김민서" value="' + escapeHtml(d.member) + '"></div>' +
+      '<div class="field"><label for="memoInput">수업 메모 (선택)</label><input id="memoInput" type="text" placeholder="예: 체형 교정 리포머" value="' + escapeHtml(d.memo) + '"></div>' +
+      '<div class="sheet-note">출석/노쇼로 저장할 때만 수강권에서 1회 차감돼요. 예정 상태는 차감되지 않아요.</div>';
+
+    if (isBooked) {
+      document.querySelectorAll("#attPicker .att-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          selectedStatus = b.getAttribute("data-st");
+          document.querySelectorAll("#attPicker .att-btn").forEach(function (x) {
+            x.classList.toggle("active", x.getAttribute("data-st") === selectedStatus);
+          });
+        });
+      });
+    }
+
+    var actions = document.getElementById("sheetActions");
+    actions.className = "sheet-actions";
+    actions.innerHTML = "";
+
+    var leftBtn = document.createElement("button");
+    leftBtn.type = "button";
+    if (isBooked) {
+      leftBtn.className = "btn-warn";
+      leftBtn.textContent = "예약 취소";
+      leftBtn.addEventListener("click", function () {
+        setSlotData(slot.id, "", "", !!slot.custom, "scheduled");
+        closeSheet();
+        showToast("예약이 취소됐어요");
+        renderAll();
+      });
+    } else {
+      leftBtn.className = "btn-secondary";
+      leftBtn.textContent = "닫기";
+      leftBtn.addEventListener("click", closeSheet);
+    }
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "btn-primary";
+    saveBtn.textContent = isBooked ? "저장하기" : "예약 등록하기";
+    saveBtn.addEventListener("click", function () {
+      var name = document.getElementById("memberNameInput").value.trim();
+      var memo = document.getElementById("memoInput").value.trim();
+      if (!name) {
+        showToast("회원 이름을 입력해 주세요");
+        return;
+      }
+      setSlotData(slot.id, name, memo, !!slot.custom, selectedStatus);
+      closeSheet();
+      var stLabel = selectedStatus === "present" ? " (출석)" : (selectedStatus === "noshow" ? " (노쇼)" : "");
+      showToast(name + " 회원님 예약이 저장됐어요" + stLabel);
+      renderAll();
+    });
+
+    actions.appendChild(leftBtn);
+    actions.appendChild(saveBtn);
+    document.getElementById("sheetBackdrop").classList.add("open");
+  }
+
+  function openCustomTimeSheet() {
+    var dObj = getDateObj(state.date);
+    document.getElementById("sheetTitle").textContent = "30분·직접 시간 예약 추가";
+    document.getElementById("sheetSub").textContent = dObj.label + " · 09:00 ~ 21:00 (30분 단위)";
+
+    var optionsHtml = HALF_HOURS.map(function (t) {
+      var sel = t === "10:30" ? " selected" : "";
+      return '<option value="' + t + '"' + sel + '>' + t + '</option>';
+    }).join("");
+
+    document.getElementById("sheetBody").innerHTML =
+      '<div class="field"><label for="customTimeSelect">시작 시간</label><select id="customTimeSelect">' + optionsHtml + '</select></div>' +
+      '<div class="field"><label for="memberNameInput">회원 이름</label><input id="memberNameInput" type="text" placeholder="예: 김민서"></div>' +
+      '<div class="field"><label for="memoInput">수업 메모 (선택)</label><input id="memoInput" type="text" placeholder="예: 체형 교정 리포머"></div>' +
+      '<div class="sheet-note">30분 단위 시간을 선택해 등록하면 시간순으로 자동 정렬돼요. 취소하면 목록에서도 깔끔하게 지워져요.</div>';
+
+    var actions = document.getElementById("sheetActions");
+    actions.className = "sheet-actions";
+    actions.innerHTML = "";
+
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn-secondary";
+    cancelBtn.textContent = "닫기";
+    cancelBtn.addEventListener("click", closeSheet);
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "btn-primary";
+    saveBtn.textContent = "예약 추가하기";
+    saveBtn.addEventListener("click", function () {
+      var t = document.getElementById("customTimeSelect").value;
+      var name = document.getElementById("memberNameInput").value.trim();
+      var memo = document.getElementById("memoInput").value.trim();
+      if (!name) {
+        showToast("회원 이름을 입력해 주세요");
+        return;
+      }
+      var isCustom = HOURS.indexOf(t) === -1;
+      setSlotData(state.date + "_" + t, name, memo, isCustom);
+      closeSheet();
+      showToast(t + " " + name + " 회원님 예약이 추가됐어요");
+      renderAll();
+    });
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(saveBtn);
+    document.getElementById("sheetBackdrop").classList.add("open");
+  }
+
+  function computeBulkCandidates(startDateId, selectedDows, timeStr, mode) {
+    var results = [];
+    if (!selectedDows || selectedDows.length === 0) return results;
+    var startIdx = DATES.findIndex(function (d) { return d.id === startDateId; });
+    if (startIdx < 0) startIdx = 0;
+
+    var maxDays = mode === "8w" ? 56 : (mode === "4w" ? 28 : 60);
+    var maxCount = mode === "10c" ? 10 : 99;
+
+    for (var i = startIdx; i < DATES.length && (i - startIdx) < maxDays && results.length < maxCount; i++) {
+      var dObj = DATES[i];
+      if (selectedDows.indexOf(dObj.dowIdx) !== -1) {
+        var slotId = dObj.id + "_" + timeStr;
+        var existing = getSlotData({
+          id: slotId,
+          defaultMember: (DEFAULT_BOOKINGS[slotId] || {}).member || "",
+          defaultMemo: (DEFAULT_BOOKINGS[slotId] || {}).memo || ""
+        });
+        results.push({
+          dateObj: dObj,
+          slotId: slotId,
+          time: timeStr,
+          conflictMember: existing.member || ""
+        });
+      }
+    }
+    return results;
+  }
+
+  function openBulkSheet() {
+    var bulkMode = "repeat"; // "repeat" | "manual"
+    var selectedDows = [2, 4]; // default Tue, Thu
+    var pickedMap = {}; // { dateId: "10:00" }
+
+    var timeOptions = HALF_HOURS.map(function (t) {
+      return '<option value="' + t + '"' + (t === "10:00" ? " selected" : "") + '>' + t + '</option>';
+    }).join("");
+    var startOptions = DATES.slice(0, 32).map(function (d) {
+      return '<option value="' + d.id + '"' + (d.id === state.date ? " selected" : "") + '>' + d.label + '</option>';
+    }).join("");
+
+    var dowOrder = [
+      { idx: 1, lbl: "월" }, { idx: 2, lbl: "화" }, { idx: 3, lbl: "수" },
+      { idx: 4, lbl: "목" }, { idx: 5, lbl: "금" }, { idx: 6, lbl: "토" }, { idx: 0, lbl: "일" }
+    ];
+    var dowHtml = dowOrder.map(function (o) {
+      var act = selectedDows.indexOf(o.idx) !== -1 ? " active" : "";
+      return '<button type="button" class="dow-pill' + act + '" data-dow="' + o.idx + '">' + o.lbl + '</button>';
+    }).join("");
+
+    var calDays = DATES.slice(0, 42);
+    var firstDow = new Date(calDays[0].id + "T00:00:00").getDay();
+    var emptyHtml = "";
+    for (var eIdx = 0; eIdx < firstDow; eIdx++) {
+      emptyHtml += '<div class="pick-date-empty" aria-hidden="true"></div>';
+    }
+    var calHtml = emptyHtml + calDays.map(function (d) {
+      var label = d.id.slice(5).replace("-", "/");
+      if (label[0] === "0") label = label.slice(1);
+      label = label.replace("/0", "/");
+      return '<button type="button" class="pick-date-btn" data-date="' + d.id + '"><span>' + label + '</span><span class="pd-dow">' + d.dow + '</span></button>';
+    }).join("");
+    var calHeadHtml = '<div class="pick-cal-head"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>';
+
+    document.getElementById("sheetTitle").textContent = "한 달 일괄 예약 등록";
+    document.getElementById("sheetSub").textContent = "요일 반복도, 날짜 직접 선택도 한 번에 등록할 수 있어요.";
+    document.getElementById("sheetBody").innerHTML =
+      '<div class="field"><label for="bulkMember">회원 이름</label><input id="bulkMember" type="text" placeholder="예: 김민서"></div>' +
+      '<div class="field"><label for="bulkMemo">수업 메모 (선택)</label><input id="bulkMemo" type="text" placeholder="예: 체형 교정 리포머"></div>' +
+      '<div class="bulk-mode-tabs" role="tablist">' +
+        '<button type="button" class="bulk-mode-btn active" id="bulkModeRepeat">요일 반복</button>' +
+        '<button type="button" class="bulk-mode-btn" id="bulkModeManual">날짜 직접 선택</button>' +
+      '</div>' +
+
+      '<div id="bulkRepeatPane">' +
+        '<div class="field"><label>반복 요일 (여러 개 선택 가능)</label><div class="dow-picker" id="bulkDowPicker">' + dowHtml + '</div></div>' +
+        '<div class="detail-grid">' +
+          '<div class="field" style="margin:0"><label for="bulkTime">시작 시간</label><select id="bulkTime">' + timeOptions + '</select></div>' +
+          '<div class="field" style="margin:0"><label for="bulkRange">기간</label><select id="bulkRange">' +
+            '<option value="4w" selected>4주 (한 달)</option>' +
+            '<option value="8w">8주 (두 달)</option>' +
+            '<option value="10c">10회 채우기</option>' +
+          '</select></div>' +
+        '</div>' +
+        '<div class="field"><label for="bulkStart">시작 날짜</label><select id="bulkStart">' + startOptions + '</select></div>' +
+        '<div class="bulk-preview" id="bulkPreview"></div>' +
+      '</div>' +
+
+      '<div id="bulkManualPane" class="hidden">' +
+        '<div class="field"><label for="manualDefaultTime">기본 시간 (날짜 추가 시 적용)</label><select id="manualDefaultTime">' + timeOptions + '</select></div>' +
+        '<div class="field"><label>원하는 날짜 콕콕 선택</label>' + calHeadHtml + '<div class="pick-cal-grid" id="manualCalGrid">' + calHtml + '</div></div>' +
+        '<div class="pick-list" id="manualPickList"></div>' +
+      '</div>';
+
+    var actions = document.getElementById("sheetActions");
+    actions.className = "sheet-actions";
+    actions.innerHTML = "";
+
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn-secondary";
+    cancelBtn.textContent = "닫기";
+    cancelBtn.addEventListener("click", closeSheet);
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "btn-primary";
+    saveBtn.textContent = "한 번에 등록하기";
+
+    function updateRepeatPreview() {
+      var timeStr = document.getElementById("bulkTime").value;
+      var rangeVal = document.getElementById("bulkRange").value;
+      var startVal = document.getElementById("bulkStart").value;
+      var cands = computeBulkCandidates(startVal, selectedDows, timeStr, rangeVal);
+      var free = cands.filter(function (c) { return !c.conflictMember; });
+      var conflicts = cands.filter(function (c) { return !!c.conflictMember; });
+
+      var box = document.getElementById("bulkPreview");
+      if (cands.length === 0) {
+        box.innerHTML = "반복할 요일을 하나 이상 선택해 주세요.";
+        if (bulkMode === "repeat") saveBtn.textContent = "한 번에 등록하기";
+        return;
+      }
+      var listText = free.map(function (c) { return c.dateObj.shortLabel; }).join(", ");
+      var html = '<div><strong>신규 등록 ' + free.length + '건</strong> (' + timeStr + ')</div>';
+      if (listText) html += '<div style="margin-top:4px">' + listText + '</div>';
+      if (conflicts.length > 0) {
+        var cText = conflicts.map(function (c) { return c.dateObj.shortLabel + "(" + escapeHtml(c.conflictMember) + ")"; }).join(", ");
+        html += '<div class="bulk-conflict" style="margin-top:6px">기존 예약 건너뜀 ' + conflicts.length + '건: ' + cText + '</div>';
+      }
+      box.innerHTML = html;
+      if (bulkMode === "repeat") {
+        saveBtn.textContent = free.length > 0 ? free.length + "건 한 번에 등록" : "빈 날짜 없음";
+      }
+    }
+
+    function updateManualList() {
+      var keys = Object.keys(pickedMap).sort();
+      var listEl = document.getElementById("manualPickList");
+      listEl.innerHTML = "";
+
+      document.querySelectorAll("#manualCalGrid .pick-date-btn").forEach(function (btn) {
+        btn.classList.toggle("active", !!pickedMap[btn.getAttribute("data-date")]);
+      });
+
+      keys.forEach(function (dateId) {
+        var dObj = getDateObj(dateId);
+        var curTime = pickedMap[dateId];
+        var row = document.createElement("div");
+        row.className = "pick-row";
+        var opts = HALF_HOURS.map(function (t) {
+          return '<option value="' + t + '"' + (t === curTime ? " selected" : "") + '>' + t + '</option>';
+        }).join("");
+        row.innerHTML =
+          '<span>' + dObj.shortLabel + '</span>' +
+          '<select data-pdate="' + dateId + '">' + opts + '</select>' +
+          '<button type="button" class="pick-del" data-del="' + dateId + '" aria-label="삭제">×</button>';
+        listEl.appendChild(row);
+      });
+
+      listEl.querySelectorAll("select").forEach(function (sel) {
+        sel.addEventListener("change", function () {
+          pickedMap[sel.getAttribute("data-pdate")] = sel.value;
+        });
+      });
+      listEl.querySelectorAll(".pick-del").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          delete pickedMap[btn.getAttribute("data-del")];
+          updateManualList();
+        });
+      });
+
+      if (bulkMode === "manual") {
+        saveBtn.textContent = keys.length > 0 ? keys.length + "건 한 번에 등록" : "날짜 선택 필요";
+      }
+    }
+
+    function switchBulkMode(mode) {
+      bulkMode = mode;
+      document.getElementById("bulkModeRepeat").classList.toggle("active", mode === "repeat");
+      document.getElementById("bulkModeManual").classList.toggle("active", mode === "manual");
+      document.getElementById("bulkRepeatPane").classList.toggle("hidden", mode !== "repeat");
+      document.getElementById("bulkManualPane").classList.toggle("hidden", mode !== "manual");
+      if (mode === "repeat") updateRepeatPreview();
+      else updateManualList();
+    }
+
+    document.getElementById("bulkModeRepeat").addEventListener("click", function () { switchBulkMode("repeat"); });
+    document.getElementById("bulkModeManual").addEventListener("click", function () { switchBulkMode("manual"); });
+
+    document.querySelectorAll("#bulkDowPicker .dow-pill").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-dow"), 10);
+        var pos = selectedDows.indexOf(idx);
+        if (pos === -1) selectedDows.push(idx);
+        else selectedDows.splice(pos, 1);
+        btn.classList.toggle("active", selectedDows.indexOf(idx) !== -1);
+        updateRepeatPreview();
+      });
+    });
+    document.getElementById("bulkTime").addEventListener("change", updateRepeatPreview);
+    document.getElementById("bulkRange").addEventListener("change", updateRepeatPreview);
+    document.getElementById("bulkStart").addEventListener("change", updateRepeatPreview);
+
+    document.querySelectorAll("#manualCalGrid .pick-date-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var dateId = btn.getAttribute("data-date");
+        if (pickedMap[dateId]) delete pickedMap[dateId];
+        else pickedMap[dateId] = document.getElementById("manualDefaultTime").value;
+        updateManualList();
+      });
+    });
+
+    saveBtn.addEventListener("click", function () {
+      var name = document.getElementById("bulkMember").value.trim();
+      var memo = document.getElementById("bulkMemo").value.trim();
+      if (!name) {
+        showToast("회원 이름을 입력해 주세요");
+        return;
+      }
+
+      if (bulkMode === "repeat") {
+        var timeStr = document.getElementById("bulkTime").value;
+        var rangeVal = document.getElementById("bulkRange").value;
+        var startVal = document.getElementById("bulkStart").value;
+        var cands = computeBulkCandidates(startVal, selectedDows, timeStr, rangeVal);
+        var free = cands.filter(function (c) { return !c.conflictMember; });
+        if (free.length === 0) {
+          showToast("등록할 수 있는 빈 날짜가 없어요");
+          return;
+        }
+        var isCustom = HOURS.indexOf(timeStr) === -1;
+        free.forEach(function (c) {
+          setSlotData(c.slotId, name, memo, isCustom);
+        });
+        closeSheet();
+        showToast(name + " 회원님 " + free.length + "건이 한 번에 예약됐어요!");
+        renderAll();
+      } else {
+        var keys = Object.keys(pickedMap).sort();
+        if (keys.length === 0) {
+          showToast("예약할 날짜를 하나 이상 선택해 주세요");
+          return;
+        }
+        var added = 0;
+        var skipped = 0;
+        keys.forEach(function (dateId) {
+          var t = pickedMap[dateId];
+          var slotId = dateId + "_" + t;
+          var existing = getSlotData({
+            id: slotId,
+            defaultMember: (DEFAULT_BOOKINGS[slotId] || {}).member || "",
+            defaultMemo: (DEFAULT_BOOKINGS[slotId] || {}).memo || ""
+          });
+          if (existing.member && existing.member !== name) {
+            skipped++;
+            return;
+          }
+          var isCustom = HOURS.indexOf(t) === -1;
+          setSlotData(slotId, name, memo, isCustom);
+          added++;
+        });
+        closeSheet();
+        showToast(added + "건 등록 완료" + (skipped > 0 ? " (" + skipped + "건 기존 예약 건너뜀)" : ""));
+        renderAll();
+      }
+    });
+
+    actions.appendChild(cancelBtn);
+    actions.appendChild(saveBtn);
+    updateRepeatPreview();
+    document.getElementById("sheetBackdrop").classList.add("open");
+  }
+
+  function closeSheet() {
+    document.getElementById("sheetBackdrop").classList.remove("open");
+  }
+
+  function syncLayout() {
+    var isMember = state.mode === "member";
+    var isWide = window.innerWidth >= 780;
+
+    document.getElementById("modeMember").classList.toggle("active", isMember);
+    document.getElementById("modeAdmin").classList.toggle("active", !isMember);
+    document.getElementById("memberView").classList.toggle("hidden", !isMember);
+    document.getElementById("adminView").classList.toggle("hidden", isMember);
+    document.getElementById("passBanner").classList.toggle("hidden", !isMember);
+    document.getElementById("memberTabbar").classList.toggle("hidden", !isMember || isWide || state.activeMember !== "전체");
+
+    document.getElementById("tabSchedule").classList.toggle("active", state.tab === "schedule");
+    document.getElementById("tabBookings").classList.toggle("active", state.tab === "bookings");
+
+    if (isMember && !isWide) {
+      document.getElementById("scheduleCol").classList.toggle("hidden", state.tab !== "schedule");
+      document.getElementById("bookingsCol").classList.toggle("hidden", state.tab !== "bookings");
+    } else {
+      document.getElementById("scheduleCol").classList.remove("hidden");
+      document.getElementById("bookingsCol").classList.remove("hidden");
+    }
+  }
+
+  function renderAll() {
+    renderMemberSelectBar();
+    renderHeaderStats();
+    renderMemberMonthlySummary();
+    renderDateStrip("dateStrip", state.activeMember);
+    renderMemberDay();
+    renderAllBookingsPanel();
+    renderAdminView();
+    syncLayout();
+  }
+
+  document.getElementById("modeMember").addEventListener("click", function () {
+    state.mode = "member";
+    syncLayout();
+  });
+  document.getElementById("modeAdmin").addEventListener("click", function () {
+    state.mode = "admin";
+    renderAdminView();
+    syncLayout();
+  });
+  document.getElementById("adminTabDate").addEventListener("click", function () {
+    state.adminTab = "date";
+    renderAdminView();
+  });
+  document.getElementById("adminTabMember").addEventListener("click", function () {
+    state.adminTab = "member";
+    renderAdminView();
+  });
+  document.getElementById("adminTabSales").addEventListener("click", function () {
+    state.adminTab = "sales";
+    renderAdminView();
+  });
+  document.getElementById("salesTabList").addEventListener("click", function () {
+    state.salesTab = "list";
+    renderSalesView();
+  });
+  document.getElementById("salesTabMember").addEventListener("click", function () {
+    state.salesTab = "member";
+    renderSalesView();
+  });
+  document.getElementById("addPaymentBtn").addEventListener("click", function () { openPaymentSheet(null); });
+  document.getElementById("addPaymentBtn2").addEventListener("click", function () { openPaymentSheet(null); });
+  document.getElementById("bulkAddBtn").addEventListener("click", openBulkSheet);
+  document.getElementById("addCustomBtn").addEventListener("click", openCustomTimeSheet);
+  document.querySelectorAll("#previewPassTabs .pass-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var n = parseInt(btn.getAttribute("data-pass"), 10);
+      setSelectedPass(n);
+      showToast(n + "회권으로 전환됐어요");
+      renderHeaderStats();
+    });
+  });
+  document.getElementById("tabSchedule").addEventListener("click", function () {
+    state.tab = "schedule";
+    syncLayout();
+  });
+  document.getElementById("tabBookings").addEventListener("click", function () {
+    state.tab = "bookings";
+    syncLayout();
+  });
+  document.getElementById("sheetBackdrop").addEventListener("click", function (e) {
+    if (e.target === this) closeSheet();
+  });
+  window.addEventListener("resize", syncLayout);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
