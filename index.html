@@ -3857,11 +3857,13 @@
       var card = document.createElement("div");
       card.className = "member-group-card";
       card.style.cursor = "pointer";
+      var latestMemPass = state.adminData ? state.adminData.passes.filter(function (p) { return p.member_id === m.id; })[0] : null;
+      var expMeta = (latestMemPass && latestMemPass.expires_at) ? (' · 유효기간 ~' + String(latestMemPass.expires_at).replace(/-/g, ".")) : '';
       card.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
           '<div>' +
             '<div style="font-size:16px;font-weight:700;color:#3A2630;">' + escapeHtml(m.name) + ' <span style="font-size:12px;font-weight:600;color:#EA648C;margin-left:6px;">뒷자리 ' + escapeHtml(m.phone_last4) + '</span></div>' +
-            '<div style="font-size:12px;color:#8D6E7B;margin-top:4px;">' + escapeHtml(passText) + ' · 예약 ' + memBookings.length + '건' + (m.memo ? (' · ' + escapeHtml(m.memo)) : '') + '</div>' +
+            '<div style="font-size:12px;color:#8D6E7B;margin-top:4px;">' + escapeHtml(passText) + ' · 예약 ' + memBookings.length + '건' + escapeHtml(expMeta) + (m.memo ? (' · ' + escapeHtml(m.memo)) : '') + '</div>' +
           '</div>' +
           '<span style="font-size:12px;font-weight:600;color:#EA648C;background:#FFF0F5;padding:6px 10px;border-radius:10px;flex-shrink:0;">수정</span>' +
         '</div>';
@@ -3889,9 +3891,17 @@
       ? '<div class="sheet-note">예약·결제 이력이 있는 회원은 이름과 번호를 바꿀 수 없어요. 메모만 수정할 수 있어요.</div>'
       : '';
 
+    var latestPass = (isEdit && state.adminData)
+      ? (state.adminData.passes.filter(function (p) { return p.member_id === cur.id; })[0] || null)
+      : null;
+    var expiryFieldHtml = latestPass
+      ? '<div class="field"><label for="rosterExpires">수강권 유효기간 (선택 · 비워 두면 회원 화면에 안 보여요)</label><input id="rosterExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;" value="' + escapeHtml(latestPass.expires_at || "") + '"></div>'
+      : '';
+
     $("sheetBody").innerHTML =
       '<div class="field"><label for="rosterName">회원 이름</label><input id="rosterName" type="text" placeholder="회원 이름을 입력해 주세요" value="' + escapeHtml(cur.name) + '"'  + (hasHistory ? ' disabled' : '') + lockStyle + '></div>' +
       '<div class="field"><label for="rosterPhone">휴대폰 번호 뒷 4자리</label><input id="rosterPhone" type="tel" inputmode="numeric" maxlength="4" placeholder="예: 1234" value="' + escapeHtml(cur.phone_last4) + '"' + (hasHistory ? ' disabled' : '') + lockStyle + '></div>' +
+      expiryFieldHtml +
       '<div class="field"><label for="rosterMemo">메모 (선택)</label><input id="rosterMemo" type="text" placeholder="예: 체형교정, 오전 시간 선호" value="' + escapeHtml(cur.memo) + '"></div>' +
       hint;
 
@@ -3957,6 +3967,25 @@
           }
         } else {
           await rpcOk("admin_upsert_member", { p_pin: pin, p_name: name, p_phone_last4: phone, p_memo: memo });
+        }
+        var expEl = $("rosterExpires");
+        if (latestPass && expEl) {
+          var newExp = (expEl.value || "").trim();
+          var oldExp = (latestPass.expires_at || "").trim();
+          if (newExp !== oldExp) {
+            await rpcOk("admin_add_pass", {
+              p_pin: pin,
+              p_member_id: latestPass.member_id,
+              p_total_sessions: parseInt(latestPass.total_sessions, 10) || 10,
+              p_amount: parseInt(latestPass.amount, 10) || 0,
+              p_method: latestPass.method || "카드",
+              p_paid_at: latestPass.paid_at,
+              p_memo: latestPass.memo || "",
+              p_photo: latestPass.photo || "",
+              p_expires_at: newExp || null
+            });
+            await rpcOk("admin_delete_pass", { p_pin: pin, p_pass_id: latestPass.id });
+          }
         }
         await reloadAdminData();
         closeSheet();
