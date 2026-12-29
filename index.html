@@ -3151,7 +3151,25 @@
     } catch (e) {}
   }
 
+  function getHiddenMembers() {
+    try {
+      var raw = localStorage.getItem("pilates_hidden_members_v1");
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function setHiddenMembers(list) {
+    try {
+      localStorage.setItem("pilates_hidden_members_v1", JSON.stringify(list));
+    } catch (e) {}
+  }
+
   function getMergedRoster() {
+    var hidden = {};
+    getHiddenMembers().forEach(function (name) { hidden[name] = true; });
     var map = {};
     getSavedMembers().forEach(function (m) {
       if (!m || !m.name) return;
@@ -3164,12 +3182,12 @@
       };
     });
     getAllBooked().forEach(function (entry) {
-      if (entry.member && !map[entry.member]) {
+      if (entry.member && !map[entry.member] && !hidden[entry.member]) {
         map[entry.member] = { id: "mem_" + encodeURIComponent(entry.member), name: entry.member, phoneLast4: "", memo: "", explicit: false };
       }
     });
     getPayments().forEach(function (p) {
-      if (p.member && !map[p.member]) {
+      if (p.member && !map[p.member] && !hidden[p.member]) {
         map[p.member] = { id: "mem_" + encodeURIComponent(p.member), name: p.member, phoneLast4: "", memo: "", explicit: false };
       }
     });
@@ -3244,7 +3262,10 @@
       if (isEdit) {
         var next = getSavedMembers().filter(function (m) { return m.name !== cur.name; });
         setSavedMembers(next);
-        showToast(cur.name + " 회원 정보가 목록에서 삭제됐어요");
+        var hiddenList = getHiddenMembers().filter(function (n) { return n !== cur.name; });
+        hiddenList.push(cur.name);
+        setHiddenMembers(hiddenList);
+        showToast(cur.name + " 회원이 목록에서 삭제됐어요 (기존 예약·결제는 유지)");
         renderAdminRoster();
       }
       closeSheet();
@@ -3271,6 +3292,7 @@
       });
       list.push({ id: cur.id, name: name, phoneLast4: phone, memo: memo });
       setSavedMembers(list);
+      setHiddenMembers(getHiddenMembers().filter(function (n) { return n !== name; }));
       closeSheet();
       showToast(name + " 회원님이 등록됐어요!");
       renderAdminRoster();
