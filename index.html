@@ -2016,6 +2016,7 @@
       paid_at: (p && p.paid_at) || "",
       expires_at: (p && p.expires_at) || "",
       extended_until: (p && p.extended_until) || "",
+      pause_note: (p && p.pause_note) || "",
       memo: (p && p.memo) || "",
       photo: (p && p.photo) || ""
     };
@@ -2047,6 +2048,7 @@
           paid_at: p.paid_at || "",
           expires_at: p.expires_at || "",
           extended_until: p.extended_until || "",
+          pause_note: p.pause_note || "",
           memo: p.memo || ""
         };
       }),
@@ -2164,6 +2166,7 @@
         date: p.paid_at,
         expires_at: p.expires_at || "",
         extended_until: p.extended_until || "",
+        pause_note: p.pause_note || "",
         cap: cap,
         used: used,
         remaining: Math.max(0, cap - used),
@@ -2687,6 +2690,9 @@
           var sTxt = String(active.date || "").replace(/-/g, ".");
           var eTxt = String(active.expires_at).replace(/-/g, ".");
           expLines.push(sTxt ? ("유효기간 " + sTxt + " ~ " + eTxt) : ("유효기간 ~ " + eTxt));
+        }
+        if (active.pause_note) {
+          expLines.push(String(active.pause_note));
         }
         if (active.extended_until) {
           expLines.push("연장 ~ " + String(active.extended_until).replace(/-/g, "."));
@@ -3671,6 +3677,7 @@
       paid_at: existing.paid_at || existing.date || state.date,
       expires_at: existing.expires_at || "",
       extended_until: existing.extended_until || "",
+      pause_note: existing.pause_note || "",
       memo: existing.memo || "",
       photo: existing.photo || ""
     } : {
@@ -3843,7 +3850,8 @@
           p_memo: memo,
           p_photo: currentPhoto,
           p_expires_at: expiresAt || null,
-          p_extended_until: extendedUntil || null
+          p_extended_until: extendedUntil || null,
+          p_pause_note: cur.pause_note || ""
         });
         addedNewPass = true;
         if (isEdit) {
@@ -3914,6 +3922,9 @@
       var expMeta = (latestMemPass && latestMemPass.expires_at)
         ? (' · ' + String(latestMemPass.paid_at || "").replace(/-/g, ".") + ' ~ ' + String(latestMemPass.expires_at).replace(/-/g, "."))
         : '';
+      if (latestMemPass && latestMemPass.pause_note) {
+        expMeta += ' · ' + String(latestMemPass.pause_note);
+      }
       if (latestMemPass && latestMemPass.extended_until) {
         expMeta += ' (연장 ~' + String(latestMemPass.extended_until).replace(/-/g, ".") + ')';
       }
@@ -3956,7 +3967,22 @@
       ? '<div class="field"><label for="rosterStart">시작일</label><input id="rosterStart" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.paid_at || "") + '"></div>' +
         '<div class="field"><label for="rosterExpires" style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>종료일 (원래 유효기간 · 선택)</span><button id="rosterExpiresClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 지우기</button></label><input id="rosterExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.expires_at || "") + '"></div>' +
         '<div class="field"><label for="rosterExtended" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;"><span>연장 종료일 (선택 · 원래 날짜 아래 표시)</span><span style="display:inline-flex;gap:4px;flex-wrap:wrap;"><button class="roster-ext-btn" data-d="7" data-m="0" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+1주</button><button class="roster-ext-btn" data-d="14" data-m="0" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+2주</button><button class="roster-ext-btn" data-d="0" data-m="1" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+1달</button><button id="rosterExtendedClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 지우기</button></span></label><input id="rosterExtended" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.extended_until || "") + '"></div>' +
-        '<div id="rosterExpiresNote" style="font-size:12px;color:#8D6E7B;margin:-6px 0 12px 2px;">' +
+        '<div id="rosterPauseBox" style="background:#FFF8FA;border:1px solid #F7C7D6;border-radius:14px;padding:12px;margin:0 0 12px 0;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">' +
+            '<span style="font-size:12px;font-weight:700;color:#7A4458;">수강권 정지 (누르면 연장일 자동 증가)</span>' +
+            '<button id="rosterPauseClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 정지 지우기</button>' +
+          '</div>' +
+          '<input id="rosterPauseStart" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:42px;font-size:14px;margin-bottom:8px;padding:8px 12px;border:1px solid #F2D6E0;border-radius:12px;background:#fff;color:#3A2630;" value="' + idFromDate(new Date()) + '">' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button class="roster-pause-btn" data-label="1주" data-d="7" data-m="0" type="button" style="flex:1;min-width:60px;border:1px solid #F7C7D6;background:#fff;color:#D64974;font-size:12px;font-weight:700;padding:8px 6px;border-radius:10px;cursor:pointer;">1주 정지</button>' +
+            '<button class="roster-pause-btn" data-label="2주" data-d="14" data-m="0" type="button" style="flex:1;min-width:60px;border:1px solid #F7C7D6;background:#fff;color:#D64974;font-size:12px;font-weight:700;padding:8px 6px;border-radius:10px;cursor:pointer;">2주 정지</button>' +
+            '<button class="roster-pause-btn" data-label="3주" data-d="21" data-m="0" type="button" style="flex:1;min-width:60px;border:1px solid #F7C7D6;background:#fff;color:#D64974;font-size:12px;font-weight:700;padding:8px 6px;border-radius:10px;cursor:pointer;">3주 정지</button>' +
+            '<button class="roster-pause-btn" data-label="1달" data-d="0" data-m="1" type="button" style="flex:1;min-width:60px;border:1px solid #F7C7D6;background:#fff;color:#D64974;font-size:12px;font-weight:700;padding:8px 6px;border-radius:10px;cursor:pointer;">1달 정지</button>' +
+          '</div>' +
+          '<input id="rosterPauseNote" type="hidden" value="' + escapeHtml(latestPass.pause_note || "") + '">' +
+          '<div id="rosterPausePreview" style="font-size:12px;color:#8D6E7B;margin-top:8px;">' + (latestPass.pause_note ? escapeHtml(latestPass.pause_note) : '정지 기간을 누르면 위 연장 종료일이 자동으로 늘어나요.') + '</div>' +
+        '</div>' +
+        '<div id="rosterExpiresNote" style="font-size:12px;color:#8D6E7B;margin:-4px 0 12px 2px;">' +
           (latestPass.expires_at
             ? ('현재 저장됨: ' + escapeHtml(String(latestPass.paid_at || "").replace(/-/g, ".")) + ' ~ ' + escapeHtml(String(latestPass.expires_at).replace(/-/g, ".")) + (latestPass.extended_until ? (' / 연장 ~ ' + escapeHtml(String(latestPass.extended_until).replace(/-/g, "."))) : ''))
             : '종료일을 비워 두면 회원 화면에 유효기간이 표시되지 않아요.') +
@@ -3983,6 +4009,39 @@
       });
     });
     var rosterExtClearBtn = $("rosterExtendedClear");
+    document.querySelectorAll(".roster-pause-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var ps = $("rosterPauseStart");
+        var pn = $("rosterPauseNote");
+        var pp = $("rosterPausePreview");
+        var rx = $("rosterExtended");
+        var re = $("rosterExpires");
+        var rs = $("rosterStart");
+        var pStart = (ps && ps.value ? ps.value : idFromDate(new Date())).trim();
+        var dAdd = parseInt(btn.getAttribute("data-d"), 10) || 0;
+        var mAdd = parseInt(btn.getAttribute("data-m"), 10) || 0;
+        var lbl = btn.getAttribute("data-label") || "정지";
+        var pEnd = shiftIsoDate(pStart, dAdd > 0 ? dAdd - 1 : 0, mAdd);
+        var noteText = "정지 " + lbl + " (" + pStart.replace(/-/g, ".") + "~" + pEnd.replace(/-/g, ".") + ")";
+        var curNotes = (pn && pn.value ? pn.value.trim() : "");
+        var nextNotes = curNotes ? (curNotes + " · " + noteText) : noteText;
+        if (pn) pn.value = nextNotes;
+        if (pp) pp.textContent = nextNotes;
+        if (rx) {
+          var base = (rx.value || (re && re.value) || (rs && rs.value) || "").trim();
+          var nextExt = shiftIsoDate(base, dAdd, mAdd);
+          rx.value = nextExt;
+          if ($("rosterExpiresNote")) $("rosterExpiresNote").textContent = "정지 자동 연장: ~ " + nextExt.replace(/-/g, ".") + " · 수정 저장을 눌러 주세요.";
+        }
+      });
+    });
+    var rosterPauseClearBtn = $("rosterPauseClear");
+    if (rosterPauseClearBtn) {
+      rosterPauseClearBtn.addEventListener("click", function () {
+        if ($("rosterPauseNote")) $("rosterPauseNote").value = "";
+        if ($("rosterPausePreview")) $("rosterPausePreview").textContent = "정지 기록을 지웠어요 · 수정 저장 누르시면 회원 화면에서 숨겨져요.";
+      });
+    }
     if (rosterExtClearBtn) {
       rosterExtClearBtn.addEventListener("click", function () {
         if ($("rosterExtended")) $("rosterExtended").value = "";
@@ -4067,10 +4126,12 @@
           var newStart = (startEl && startEl.value ? startEl.value : latestPass.paid_at).trim();
           var newExp = (expEl.value || "").trim();
           var newExt = (extEl ? (extEl.value || "").trim() : "");
+          var newPause = ($("rosterPauseNote") ? ($("rosterPauseNote").value || "").trim() : "");
           var oldStart = (latestPass.paid_at || "").trim();
           var oldExp = (latestPass.expires_at || "").trim();
           var oldExt = (latestPass.extended_until || "").trim();
-          if (newStart !== oldStart || newExp !== oldExp || newExt !== oldExt) {
+          var oldPause = (latestPass.pause_note || "").trim();
+          if (newStart !== oldStart || newExp !== oldExp || newExt !== oldExt || newPause !== oldPause) {
             await rpcOk("admin_add_pass", {
               p_pin: pin,
               p_member_id: latestPass.member_id,
@@ -4081,7 +4142,8 @@
               p_memo: latestPass.memo || "",
               p_photo: latestPass.photo || "",
               p_expires_at: newExp || null,
-              p_extended_until: newExt || null
+              p_extended_until: newExt || null,
+              p_pause_note: newPause
             });
             await rpcOk("admin_delete_pass", { p_pin: pin, p_pass_id: latestPass.id });
           }
