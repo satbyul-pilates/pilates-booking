@@ -2015,6 +2015,7 @@
       method: (p && p.method) || "카드",
       paid_at: (p && p.paid_at) || "",
       expires_at: (p && p.expires_at) || "",
+      extended_until: (p && p.extended_until) || "",
       memo: (p && p.memo) || "",
       photo: (p && p.photo) || ""
     };
@@ -2045,6 +2046,7 @@
           total_sessions: parseInt(p.total_sessions, 10) || 0,
           paid_at: p.paid_at || "",
           expires_at: p.expires_at || "",
+          extended_until: p.extended_until || "",
           memo: p.memo || ""
         };
       }),
@@ -2161,6 +2163,7 @@
         index: idx + 1,
         date: p.paid_at,
         expires_at: p.expires_at || "",
+        extended_until: p.extended_until || "",
         cap: cap,
         used: used,
         remaining: Math.max(0, cap - used),
@@ -2679,10 +2682,21 @@
       $("remainingCount").textContent = active.remaining + "회";
       var expEl = $("passExpiry");
       if (expEl) {
+        var expLines = [];
         if (active.expires_at) {
           var sTxt = String(active.date || "").replace(/-/g, ".");
           var eTxt = String(active.expires_at).replace(/-/g, ".");
-          expEl.textContent = sTxt ? ("유효기간 " + sTxt + " ~ " + eTxt) : ("유효기간 ~ " + eTxt);
+          expLines.push(sTxt ? ("유효기간 " + sTxt + " ~ " + eTxt) : ("유효기간 ~ " + eTxt));
+        }
+        if (active.extended_until) {
+          expLines.push("연장 ~ " + String(active.extended_until).replace(/-/g, "."));
+        }
+        if (expLines.length) {
+          expEl.innerHTML = expLines.map(function (ln, i) {
+            return i === 0
+              ? '<div>' + escapeHtml(ln) + '</div>'
+              : '<div style="margin-top:2px;color:#B9335E;">' + escapeHtml(ln) + '</div>';
+          }).join("");
           expEl.classList.remove("hidden");
         } else {
           expEl.textContent = "";
@@ -3656,6 +3670,7 @@
       method: existing.method || "카드",
       paid_at: existing.paid_at || existing.date || state.date,
       expires_at: existing.expires_at || "",
+      extended_until: existing.extended_until || "",
       memo: existing.memo || "",
       photo: existing.photo || ""
     } : {
@@ -3692,7 +3707,8 @@
         '<div class="field" style="margin:0;min-width:0;"><label for="payAmount">결제 금액 (원)</label><input id="payAmount" type="number" inputmode="numeric" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;" value="' + (parseInt(cur.amount, 10) || 0) + '"></div>' +
         '<div class="field" style="margin:0;min-width:0;"><label for="payDate">시작일 (결제일)</label><input id="payDate" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(cur.paid_at) + '"></div>' +
       '</div>' +
-      '<div class="field"><label for="payExpires" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;"><span>종료일 (유효기간 · 선택)</span><span style="display:inline-flex;gap:4px;flex-wrap:wrap;"><button class="pay-ext-btn" data-d="7" data-m="0" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+1주</button><button class="pay-ext-btn" data-d="14" data-m="0" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+2주</button><button class="pay-ext-btn" data-d="0" data-m="1" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+1달</button><button id="payExpiresClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 지우기</button></span></label><input id="payExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(cur.expires_at || "") + '"></div>' +
+      '<div class="field"><label for="payExpires" style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>종료일 (원래 유효기간 · 선택)</span><button id="payExpiresClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 지우기</button></label><input id="payExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(cur.expires_at || "") + '"></div>' +
+      '<div class="field"><label for="payExtended" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;"><span>연장 종료일 (선택 · 원래 날짜 아래 표시)</span><span style="display:inline-flex;gap:4px;flex-wrap:wrap;"><button class="pay-ext-btn" data-d="7" data-m="0" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+1주</button><button class="pay-ext-btn" data-d="14" data-m="0" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+2주</button><button class="pay-ext-btn" data-d="0" data-m="1" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+1달</button><button id="payExtendedClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 지우기</button></span></label><input id="payExtended" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(cur.extended_until || "") + '"></div>' +
       '<div class="field"><label for="payMemo">메모 (선택)</label><input id="payMemo" type="text" placeholder="예: 재등록 할인 적용" value="' + escapeHtml(cur.memo || "") + '"></div>' +
       '<div class="field"><label for="payPhoto">사진 첨부 (영수증·이체 확인 등, 선택)</label>' +
         '<input id="payPhoto" type="file" accept="image/*" style="width:100%;font-size:13px;padding:8px 0;">' +
@@ -3705,15 +3721,18 @@
     bindMemberPicker("pay");
     document.querySelectorAll(".pay-ext-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        var px = $("payExtended");
         var pe = $("payExpires");
         var pd = $("payDate");
-        if (!pe) return;
-        var base = (pe.value || (pd && pd.value) || "").trim();
+        if (!px) return;
+        var base = (px.value || (pe && pe.value) || (pd && pd.value) || "").trim();
         var next = shiftIsoDate(base, parseInt(btn.getAttribute("data-d"), 10) || 0, parseInt(btn.getAttribute("data-m"), 10) || 0);
-        pe.value = next;
-        showToast("종료일이 " + next.replace(/-/g, ".") + "로 연장됐어요 · 저장해 주세요");
+        px.value = next;
+        showToast("연장 종료일이 " + next.replace(/-/g, ".") + "로 설정됐어요 · 저장해 주세요");
       });
     });
+    var payExtClearBtn = $("payExtendedClear");
+    if (payExtClearBtn) payExtClearBtn.addEventListener("click", function () { if ($("payExtended")) $("payExtended").value = ""; showToast("연장 날짜를 지웠어요 · 저장하면 숨겨져요"); });
     var payExpClearBtn = $("payExpiresClear");
     if (payExpClearBtn) payExpClearBtn.addEventListener("click", function () { if ($("payExpires")) $("payExpires").value = ""; showToast("종료일을 비웠어요 · 저장하면 숨겨져요"); });
 
@@ -3803,6 +3822,7 @@
       var totalSessions = parseInt(passSel.value, 10) || 0;
       var paidAt = $("payDate").value || state.date;
       var expiresAt = ($("payExpires").value || "").trim();
+      var extendedUntil = ($("payExtended") ? ($("payExtended").value || "").trim() : "");
       var method = $("payMethod").value;
       var memo = ($("payMemo").value || "").trim();
       if (totalSessions <= 0) { showToast("수강권 횟수를 확인해 주세요"); return; }
@@ -3822,7 +3842,8 @@
           p_paid_at: paidAt,
           p_memo: memo,
           p_photo: currentPhoto,
-          p_expires_at: expiresAt || null
+          p_expires_at: expiresAt || null,
+          p_extended_until: extendedUntil || null
         });
         addedNewPass = true;
         if (isEdit) {
@@ -3893,6 +3914,9 @@
       var expMeta = (latestMemPass && latestMemPass.expires_at)
         ? (' · ' + String(latestMemPass.paid_at || "").replace(/-/g, ".") + ' ~ ' + String(latestMemPass.expires_at).replace(/-/g, "."))
         : '';
+      if (latestMemPass && latestMemPass.extended_until) {
+        expMeta += ' (연장 ~' + String(latestMemPass.extended_until).replace(/-/g, ".") + ')';
+      }
       card.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
           '<div>' +
@@ -3930,10 +3954,11 @@
       : null;
     var expiryFieldHtml = latestPass
       ? '<div class="field"><label for="rosterStart">시작일</label><input id="rosterStart" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.paid_at || "") + '"></div>' +
-        '<div class="field"><label for="rosterExpires" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;"><span>종료일 (선택 · 비우면 숨김)</span><span style="display:inline-flex;gap:4px;flex-wrap:wrap;"><button class="roster-ext-btn" data-d="7" data-m="0" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+1주</button><button class="roster-ext-btn" data-d="14" data-m="0" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+2주</button><button class="roster-ext-btn" data-d="0" data-m="1" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+1달</button><button id="rosterExpiresClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 지우기</button></span></label><input id="rosterExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.expires_at || "") + '"></div>' +
+        '<div class="field"><label for="rosterExpires" style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>종료일 (원래 유효기간 · 선택)</span><button id="rosterExpiresClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 지우기</button></label><input id="rosterExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.expires_at || "") + '"></div>' +
+        '<div class="field"><label for="rosterExtended" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;"><span>연장 종료일 (선택 · 원래 날짜 아래 표시)</span><span style="display:inline-flex;gap:4px;flex-wrap:wrap;"><button class="roster-ext-btn" data-d="7" data-m="0" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+1주</button><button class="roster-ext-btn" data-d="14" data-m="0" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+2주</button><button class="roster-ext-btn" data-d="0" data-m="1" type="button" style="border:1px solid #F7C7D6;background:#FFF8FA;color:#D64974;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer;">+1달</button><button id="rosterExtendedClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 지우기</button></span></label><input id="rosterExtended" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.extended_until || "") + '"></div>' +
         '<div id="rosterExpiresNote" style="font-size:12px;color:#8D6E7B;margin:-6px 0 12px 2px;">' +
           (latestPass.expires_at
-            ? ('현재 저장됨: ' + escapeHtml(String(latestPass.paid_at || "").replace(/-/g, ".")) + ' ~ ' + escapeHtml(String(latestPass.expires_at).replace(/-/g, ".")))
+            ? ('현재 저장됨: ' + escapeHtml(String(latestPass.paid_at || "").replace(/-/g, ".")) + ' ~ ' + escapeHtml(String(latestPass.expires_at).replace(/-/g, ".")) + (latestPass.extended_until ? (' / 연장 ~ ' + escapeHtml(String(latestPass.extended_until).replace(/-/g, "."))) : ''))
             : '종료일을 비워 두면 회원 화면에 유효기간이 표시되지 않아요.') +
         '</div>'
       : '';
@@ -3947,16 +3972,23 @@
 
     document.querySelectorAll(".roster-ext-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        var rx = $("rosterExtended");
         var re = $("rosterExpires");
         var rs = $("rosterStart");
-        if (!re) return;
-        var base = (re.value || (rs && rs.value) || "").trim();
+        if (!rx) return;
+        var base = (rx.value || (re && re.value) || (rs && rs.value) || "").trim();
         var next = shiftIsoDate(base, parseInt(btn.getAttribute("data-d"), 10) || 0, parseInt(btn.getAttribute("data-m"), 10) || 0);
-        re.value = next;
-        var sVal = (rs && rs.value ? rs.value : (latestPass ? latestPass.paid_at : "")).replace(/-/g, ".");
-        if ($("rosterExpiresNote")) $("rosterExpiresNote").textContent = "연장됨: " + (sVal ? sVal + " ~ " : "") + next.replace(/-/g, ".") + " · 수정 저장을 눌러 주세요.";
+        rx.value = next;
+        if ($("rosterExpiresNote")) $("rosterExpiresNote").textContent = "연장 설정됨: ~ " + next.replace(/-/g, ".") + " · 수정 저장을 눌러 주세요.";
       });
     });
+    var rosterExtClearBtn = $("rosterExtendedClear");
+    if (rosterExtClearBtn) {
+      rosterExtClearBtn.addEventListener("click", function () {
+        if ($("rosterExtended")) $("rosterExtended").value = "";
+        if ($("rosterExpiresNote")) $("rosterExpiresNote").textContent = "연장 날짜를 지웠어요 · 수정 저장 누르시면 회원 화면에서 숨겨져요.";
+      });
+    }
     var rosterExpClearBtn = $("rosterExpiresClear");
     if (rosterExpClearBtn) {
       rosterExpClearBtn.addEventListener("click", function () {
@@ -4029,13 +4061,16 @@
           await rpcOk("admin_upsert_member", { p_pin: pin, p_name: name, p_phone_last4: phone, p_memo: memo });
         }
         var expEl = $("rosterExpires");
+        var extEl = $("rosterExtended");
         var startEl = $("rosterStart");
         if (latestPass && expEl) {
           var newStart = (startEl && startEl.value ? startEl.value : latestPass.paid_at).trim();
           var newExp = (expEl.value || "").trim();
+          var newExt = (extEl ? (extEl.value || "").trim() : "");
           var oldStart = (latestPass.paid_at || "").trim();
           var oldExp = (latestPass.expires_at || "").trim();
-          if (newStart !== oldStart || newExp !== oldExp) {
+          var oldExt = (latestPass.extended_until || "").trim();
+          if (newStart !== oldStart || newExp !== oldExp || newExt !== oldExt) {
             await rpcOk("admin_add_pass", {
               p_pin: pin,
               p_member_id: latestPass.member_id,
@@ -4045,7 +4080,8 @@
               p_paid_at: newStart,
               p_memo: latestPass.memo || "",
               p_photo: latestPass.photo || "",
-              p_expires_at: newExp || null
+              p_expires_at: newExp || null,
+              p_extended_until: newExt || null
             });
             await rpcOk("admin_delete_pass", { p_pin: pin, p_pass_id: latestPass.id });
           }
