@@ -1514,8 +1514,9 @@
       샛별강사 전용 화면이에요. 날짜별로 예약을 등록·취소하거나, <strong>회원별 보기</strong>로 한 회원의 모든 예약 날짜를 한눈에 볼 수 있어요.
     </div>
     <div class="sub-switch" role="tablist" aria-label="관리자 보기 전환">
-      <button class="sub-btn active" id="adminTabDate" type="button">날짜별 관리</button>
-      <button class="sub-btn" id="adminTabMember" type="button">회원별 보기</button>
+      <button class="sub-btn active" id="adminTabDate" type="button">날짜별</button>
+      <button class="sub-btn" id="adminTabMember" type="button">회원별</button>
+      <button class="sub-btn" id="adminTabRoster" type="button">회원등록</button>
       <button class="sub-btn" id="adminTabSales" type="button">매출관리</button>
     </div>
 
@@ -1539,6 +1540,18 @@
         <span>날짜 탭해서 수정·취소</span>
       </div>
       <div id="adminMemberGroups"></div>
+    </div>
+
+    <div id="adminRosterSection" class="hidden">
+      <div class="kpi-grid" id="adminRosterKpis"></div>
+      <div class="section-head">
+        <h2>등록 회원 관리</h2>
+        <button class="add-custom-btn" id="addMemberBtn" type="button">+ 회원 등록</button>
+      </div>
+      <div class="member-search-wrap" style="margin-bottom:12px;">
+        <input id="rosterSearchInput" type="search" placeholder="회원 이름 또는 번호 뒷 4자리 검색" autocomplete="off" style="width:100%;height:42px;border-radius:12px;border:1px solid #F2D7E2;background:#fff;padding:0 14px;font-size:14px;color:#3A2630;outline:none;">
+      </div>
+      <div id="adminRosterList"></div>
     </div>
 
     <div id="adminSalesSection" class="hidden">
@@ -2154,13 +2167,19 @@
   function renderAdminView() {
     document.getElementById("adminTabDate").classList.toggle("active", state.adminTab === "date");
     document.getElementById("adminTabMember").classList.toggle("active", state.adminTab === "member");
+    document.getElementById("adminTabRoster").classList.toggle("active", state.adminTab === "roster");
     document.getElementById("adminTabSales").classList.toggle("active", state.adminTab === "sales");
     document.getElementById("adminDateSection").classList.toggle("hidden", state.adminTab !== "date");
     document.getElementById("adminMemberSection").classList.toggle("hidden", state.adminTab !== "member");
+    document.getElementById("adminRosterSection").classList.toggle("hidden", state.adminTab !== "roster");
     document.getElementById("adminSalesSection").classList.toggle("hidden", state.adminTab !== "sales");
 
     if (state.adminTab === "member") {
       renderAdminMemberGroups();
+      return;
+    }
+    if (state.adminTab === "roster") {
+      renderAdminRoster();
       return;
     }
     if (state.adminTab === "sales") {
@@ -3065,6 +3084,152 @@
     document.getElementById("sheetBackdrop").classList.add("open");
   }
 
+  function getSavedMembers() {
+    try {
+      var raw = localStorage.getItem("pilates_members_v1");
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function setSavedMembers(list) {
+    try {
+      localStorage.setItem("pilates_members_v1", JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  function getMergedRoster() {
+    var map = {};
+    getSavedMembers().forEach(function (m) {
+      if (!m || !m.name) return;
+      map[m.name] = {
+        id: m.id || ("mem_" + encodeURIComponent(m.name)),
+        name: m.name,
+        phoneLast4: m.phoneLast4 || "",
+        memo: m.memo || "",
+        explicit: true
+      };
+    });
+    getAllBooked().forEach(function (entry) {
+      if (entry.member && !map[entry.member]) {
+        map[entry.member] = { id: "mem_" + encodeURIComponent(entry.member), name: entry.member, phoneLast4: "", memo: "", explicit: false };
+      }
+    });
+    getPayments().forEach(function (p) {
+      if (p.member && !map[p.member]) {
+        map[p.member] = { id: "mem_" + encodeURIComponent(p.member), name: p.member, phoneLast4: "", memo: "", explicit: false };
+      }
+    });
+    return Object.keys(map).sort().map(function (k) { return map[k]; });
+  }
+
+  function renderAdminRoster() {
+    var q = (document.getElementById("rosterSearchInput").value || "").trim();
+    var all = getMergedRoster();
+    var withPhone = all.filter(function (m) { return /^[0-9]{4}$/.test(m.phoneLast4); }).length;
+
+    document.getElementById("adminRosterKpis").innerHTML =
+      '<div class="kpi"><div class="k-label">등록 회원</div><div class="k-val">' + all.length + '명</div></div>' +
+      '<div class="kpi"><div class="k-label">번호 등록</div><div class="k-val">' + withPhone + '명</div></div>' +
+      '<div class="kpi"><div class="k-label">번호 미입력</div><div class="k-val">' + (all.length - withPhone) + '명</div></div>';
+
+    var filtered = q ? all.filter(function (m) {
+      return m.name.indexOf(q) !== -1 || m.phoneLast4.indexOf(q) !== -1;
+    }) : all;
+
+    var box = document.getElementById("adminRosterList");
+    box.innerHTML = "";
+    if (filtered.length === 0) {
+      box.innerHTML = '<div class="panel empty">' + (q ? '검색 결과가 없어요.' : '아직 등록된 회원이 없어요. 위의 + 회원 등록 버튼을 눌러 보세요!') + '</div>';
+      return;
+    }
+
+    var allBookings = getAllBooked();
+    filtered.forEach(function (m) {
+      var memBookings = allBookings.filter(function (b) { return b.member === m.name; });
+      var usedCnt = memBookings.filter(function (b) { return b.status === "present" || b.status === "noshow"; }).length;
+      var passes = getMemberPasses(m.name, usedCnt);
+      var activePass = passes.find(function (p) { return !p.isDone; });
+      var passText = activePass ? (activePass.total + '회권 · 잔여 ' + activePass.remaining + '회') : (passes.length ? '수강권 소진' : '수강권 없음');
+
+      var card = document.createElement("div");
+      card.className = "member-group-card";
+      card.style.cursor = "pointer";
+      card.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+          '<div>' +
+            '<div style="font-size:16px;font-weight:700;color:#3A2630;">' + escapeHtml(m.name) + ' <span style="font-size:12px;font-weight:600;color:' + (m.phoneLast4 ? '#EA648C' : '#A9929D') + ';margin-left:6px;">' + (m.phoneLast4 ? ('뒷자리 ' + escapeHtml(m.phoneLast4)) : '번호 미입력') + '</span></div>' +
+            '<div style="font-size:12px;color:#8D6E7B;margin-top:4px;">' + escapeHtml(passText) + ' · 예약 ' + memBookings.length + '건' + (m.memo ? (' · ' + escapeHtml(m.memo)) : '') + '</div>' +
+          '</div>' +
+          '<span style="font-size:12px;font-weight:600;color:#EA648C;background:#FFF0F5;padding:6px 10px;border-radius:10px;flex-shrink:0;">수정</span>' +
+        '</div>';
+      card.addEventListener("click", function () { openMemberRosterSheet(m); });
+      box.appendChild(card);
+    });
+  }
+
+  function openMemberRosterSheet(existing) {
+    var isEdit = !!existing;
+    var cur = existing || { id: "mem_" + Date.now(), name: "", phoneLast4: "", memo: "" };
+    document.getElementById("sheetTitle").textContent = isEdit ? (cur.name + " 회원 정보 수정") : "새 회원 등록";
+    document.getElementById("sheetSub").textContent = "회원 이름과 휴대폰 번호 뒷 4자리를 등록해 두면 나중에 번호 로그인과 바로 연결돼요.";
+
+    var body = document.getElementById("sheetBody");
+    body.innerHTML =
+      '<div class="field"><label for="rosterName">회원 이름</label><input id="rosterName" type="text" placeholder="예: 김다은" value="' + escapeHtml(cur.name) + '"></div>' +
+      '<div class="field"><label for="rosterPhone">휴대폰 번호 뒷 4자리</label><input id="rosterPhone" type="tel" inputmode="numeric" maxlength="4" placeholder="예: 1234" value="' + escapeHtml(cur.phoneLast4) + '"></div>' +
+      '<div class="field"><label for="rosterMemo">메모 (선택)</label><input id="rosterMemo" type="text" placeholder="예: 체형교정, 오전 시간 선호" value="' + escapeHtml(cur.memo) + '"></div>';
+
+    var actions = document.getElementById("sheetActions");
+    actions.innerHTML = "";
+
+    var leftBtn = document.createElement("button");
+    leftBtn.type = "button";
+    leftBtn.className = isEdit ? "btn danger" : "btn ghost";
+    leftBtn.textContent = isEdit ? "삭제" : "닫기";
+    leftBtn.addEventListener("click", function () {
+      if (isEdit) {
+        var next = getSavedMembers().filter(function (m) { return m.name !== cur.name; });
+        setSavedMembers(next);
+        showToast(cur.name + " 회원 정보가 목록에서 삭제됐어요");
+        renderAdminRoster();
+      }
+      closeSheet();
+    });
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "btn primary";
+    saveBtn.textContent = isEdit ? "수정 저장" : "회원 등록하기";
+    saveBtn.addEventListener("click", function () {
+      var name = document.getElementById("rosterName").value.trim();
+      var phone = document.getElementById("rosterPhone").value.replace(/[^0-9]/g, "").slice(0, 4);
+      var memo = document.getElementById("rosterMemo").value.trim();
+      if (!name) {
+        showToast("회원 이름을 입력해 주세요");
+        return;
+      }
+      if (phone && phone.length !== 4) {
+        showToast("휴대폰 뒷 4자리는 숫자 4자리로 입력해 주세요");
+        return;
+      }
+      var list = getSavedMembers().filter(function (m) {
+        return m.name !== name && (!isEdit || m.name !== cur.name);
+      });
+      list.push({ id: cur.id, name: name, phoneLast4: phone, memo: memo });
+      setSavedMembers(list);
+      closeSheet();
+      showToast(name + " 회원님이 등록됐어요!");
+      renderAdminRoster();
+    });
+
+    actions.appendChild(leftBtn);
+    actions.appendChild(saveBtn);
+    document.getElementById("sheetBackdrop").classList.add("open");
+  }
+
   function closeSheet() {
     document.getElementById("sheetBackdrop").classList.remove("open");
   }
@@ -3119,6 +3284,16 @@
   document.getElementById("adminTabMember").addEventListener("click", function () {
     state.adminTab = "member";
     renderAdminView();
+  });
+  document.getElementById("adminTabRoster").addEventListener("click", function () {
+    state.adminTab = "roster";
+    renderAdminView();
+  });
+  document.getElementById("addMemberBtn").addEventListener("click", function () {
+    openMemberRosterSheet(null);
+  });
+  document.getElementById("rosterSearchInput").addEventListener("input", function () {
+    renderAdminRoster();
   });
   document.getElementById("adminTabSales").addEventListener("click", function () {
     state.adminTab = "sales";
