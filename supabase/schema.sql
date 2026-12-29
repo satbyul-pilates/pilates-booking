@@ -22,6 +22,7 @@ create table if not exists public.passes (
   method text not null default '카드' check (method in ('카드', '계좌이체', '현금')),
   paid_at date not null default current_date,
   memo text not null default '',
+  photo text not null default '',
   created_at timestamptz not null default now()
 );
 
@@ -164,7 +165,7 @@ begin
     'ok', true,
     'settings', (select jsonb_build_object('shop_name', shop_name, 'instructor_name', instructor_name) from public.studio_settings where id = 1),
     'members', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'phone_last4', phone_last4, 'memo', memo) order by name asc) from public.members), '[]'::jsonb),
-    'passes', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'member_id', member_id, 'total_sessions', total_sessions, 'amount', amount, 'method', method, 'paid_at', paid_at, 'memo', memo) order by paid_at desc, created_at desc) from public.passes), '[]'::jsonb),
+    'passes', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'member_id', member_id, 'total_sessions', total_sessions, 'amount', amount, 'method', method, 'paid_at', paid_at, 'memo', memo, 'photo', photo) order by paid_at desc, created_at desc) from public.passes), '[]'::jsonb),
     'bookings', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'member_id', member_id, 'lesson_date', lesson_date, 'lesson_time', lesson_time, 'duration_min', duration_min, 'status', status, 'memo', memo) order by lesson_date asc, lesson_time asc) from public.bookings), '[]'::jsonb)
   );
 end;
@@ -263,7 +264,29 @@ end;
 $$;
 
 -- ============================================================
--- 관리자 쓰기 RPC: 수강권(결제) 등록
+-- 관리자 쓰기 RPC: 회원 삭제
+-- ============================================================
+create or replace function public.admin_delete_member(
+  p_pin text,
+  p_member_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.verify_admin_pin(p_pin) then
+    return jsonb_build_object('ok', false, 'message', 'PIN 오류');
+  end if;
+
+  delete from public.members where id = p_member_id;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- ============================================================
+-- 관리자 쓰기 RPC: 수강권(결제) 등록/수정/삭제 (사진 첨부 포함)
 -- ============================================================
 create or replace function public.admin_add_pass(
   p_pin text,
@@ -272,7 +295,8 @@ create or replace function public.admin_add_pass(
   p_amount integer,
   p_method text,
   p_paid_at date,
-  p_memo text default ''
+  p_memo text default '',
+  p_photo text default ''
 )
 returns jsonb
 language plpgsql
@@ -286,17 +310,38 @@ begin
     return jsonb_build_object('ok', false, 'message', 'PIN 오류');
   end if;
 
-  insert into public.passes (member_id, total_sessions, amount, method, paid_at, memo)
-  values (p_member_id, p_total_sessions, p_amount, p_method, p_paid_at, coalesce(p_memo, ''))
+  insert into public.passes (member_id, total_sessions, amount, method, paid_at, memo, photo)
+  values (p_member_id, p_total_sessions, p_amount, p_method, p_paid_at, coalesce(p_memo, ''), coalesce(p_photo, ''))
   returning * into v_row;
 
   return jsonb_build_object('ok', true, 'pass', to_jsonb(v_row));
 end;
 $$;
 
+create or replace function public.admin_delete_pass(
+  p_pin text,
+  p_pass_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.verify_admin_pin(p_pin) then
+    return jsonb_build_object('ok', false, 'message', 'PIN 오류');
+  end if;
+
+  delete from public.passes where id = p_pass_id;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
 grant execute on function public.get_member_portal(text, text) to anon, authenticated;
 grant execute on function public.admin_load_all(text) to anon, authenticated;
 grant execute on function public.admin_upsert_member(text, text, text, text) to anon, authenticated;
+grant execute on function public.admin_delete_member(text, uuid) to anon, authenticated;
 grant execute on function public.admin_save_booking(text, uuid, date, text, text, text) to anon, authenticated;
 grant execute on function public.admin_delete_booking(text, date, text) to anon, authenticated;
-grant execute on function public.admin_add_pass(text, uuid, integer, integer, text, date, text) to anon, authenticated;
+grant execute on function public.admin_add_pass(text, uuid, integer, integer, text, date, text, text) to anon, authenticated;
+grant execute on function public.admin_delete_pass(text, uuid) to anon, authenticated;
