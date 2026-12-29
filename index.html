@@ -3677,7 +3677,7 @@
         '<div class="field" style="margin:0;min-width:0;"><label for="payAmount">결제 금액 (원)</label><input id="payAmount" type="number" inputmode="numeric" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;" value="' + (parseInt(cur.amount, 10) || 0) + '"></div>' +
         '<div class="field" style="margin:0;min-width:0;"><label for="payDate">시작일 (결제일)</label><input id="payDate" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(cur.paid_at) + '"></div>' +
       '</div>' +
-      '<div class="field"><label for="payExpires">종료일 (유효기간 · 선택 · 비워 두면 회원 화면에 안 보여요)</label><input id="payExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(cur.expires_at || "") + '"></div>' +
+      '<div class="field"><label for="payExpires" style="display:flex;align-items:center;justify-content:space-between;"><span>종료일 (유효기간 · 선택)</span><button id="payExpiresClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 지우기</button></label><input id="payExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(cur.expires_at || "") + '"></div>' +
       '<div class="field"><label for="payMemo">메모 (선택)</label><input id="payMemo" type="text" placeholder="예: 재등록 할인 적용" value="' + escapeHtml(cur.memo || "") + '"></div>' +
       '<div class="field"><label for="payPhoto">사진 첨부 (영수증·이체 확인 등, 선택)</label>' +
         '<input id="payPhoto" type="file" accept="image/*" style="width:100%;font-size:13px;padding:8px 0;">' +
@@ -3688,6 +3688,8 @@
       '</div>';
 
     bindMemberPicker("pay");
+    var payExpClearBtn = $("payExpiresClear");
+    if (payExpClearBtn) payExpClearBtn.addEventListener("click", function () { if ($("payExpires")) $("payExpires").value = ""; showToast("종료일을 비웠어요 · 저장하면 숨겨져요"); });
 
     var currentPhoto = cur.photo || "";
     var photoInput = $("payPhoto");
@@ -3902,8 +3904,8 @@
       : null;
     var expiryFieldHtml = latestPass
       ? '<div class="field"><label for="rosterStart">시작일</label><input id="rosterStart" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.paid_at || "") + '"></div>' +
-        '<div class="field"><label for="rosterExpires">종료일 (선택 · 비워 두면 회원 화면에 안 보여요)</label><input id="rosterExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.expires_at || "") + '"></div>' +
-        '<div style="font-size:12px;color:#8D6E7B;margin:-6px 0 12px 2px;">' +
+        '<div class="field"><label for="rosterExpires" style="display:flex;align-items:center;justify-content:space-between;"><span>종료일 (선택 · 비우면 숨김)</span><button id="rosterExpiresClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 지우기</button></label><input id="rosterExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(latestPass.expires_at || "") + '"></div>' +
+        '<div id="rosterExpiresNote" style="font-size:12px;color:#8D6E7B;margin:-6px 0 12px 2px;">' +
           (latestPass.expires_at
             ? ('현재 저장됨: ' + escapeHtml(String(latestPass.paid_at || "").replace(/-/g, ".")) + ' ~ ' + escapeHtml(String(latestPass.expires_at).replace(/-/g, ".")))
             : '종료일을 비워 두면 회원 화면에 유효기간이 표시되지 않아요.') +
@@ -3916,6 +3918,14 @@
       expiryFieldHtml +
       '<div class="field"><label for="rosterMemo">메모 (선택)</label><input id="rosterMemo" type="text" placeholder="예: 체형교정, 오전 시간 선호" value="' + escapeHtml(cur.memo) + '"></div>' +
       hint;
+
+    var rosterExpClearBtn = $("rosterExpiresClear");
+    if (rosterExpClearBtn) {
+      rosterExpClearBtn.addEventListener("click", function () {
+        if ($("rosterExpires")) $("rosterExpires").value = "";
+        if ($("rosterExpiresNote")) $("rosterExpiresNote").textContent = "종료일을 비웠어요 · 수정 저장 누르시면 회원 화면에서 숨겨져요.";
+      });
+    }
 
     var actions = $("sheetActions");
     actions.className = "sheet-actions";
