@@ -1448,6 +1448,172 @@
   .hidden {
     display: none !important;
   }
+  /* Supabase login gate & session controls */
+  .auth-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+    background: linear-gradient(160deg, #FFF7FA 0%, #FFE9F1 52%, #FFDCE8 100%);
+  }
+  .auth-overlay.open { display: flex; }
+  @media (prefers-color-scheme: dark) {
+    .auth-overlay { background: linear-gradient(160deg, #2B1E24 0%, #3D2630 60%, #4A2A37 100%); }
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 28px 22px 22px;
+    box-shadow: 0 22px 54px rgba(234, 100, 140, 0.20);
+    position: relative;
+  }
+  .auth-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .auth-card h2 {
+    margin: 12px 0 0;
+    font-family: "Hahmlet", serif;
+    font-size: 25px;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .auth-sub {
+    margin: 8px 0 20px;
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+  .auth-card .field { margin-bottom: 12px; }
+  .auth-card input { min-height: 48px; }
+  .auth-submit { width: 100%; margin-top: 8px; }
+  .auth-error {
+    min-height: 18px;
+    margin-top: 6px;
+    color: var(--warn);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .auth-switch-link {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 8px 0;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .auth-cancel-btn {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px 0;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .auth-foot {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--ink-3);
+    font-size: 11px;
+  }
+  .member-session-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(234, 100, 140, 0.06);
+  }
+  .msb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .msb-avatar {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FF93B3, #FFB1C7);
+    color: #3D1826;
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .msb-left strong { display: block; font-size: 14px; color: var(--ink); line-height: 1.25; }
+  .msb-sub { display: block; font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .msb-logout {
+    flex-shrink: 0;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .admin-hint-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .admin-role-badge {
+    display: inline-flex;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .admin-logout-btn {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .new-member-fields {
+    margin-top: 2px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px dashed var(--line);
+  }
+  .field input[disabled] { opacity: 0.68; background: var(--surface-2); }
+  .sheet-hint { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin-top: 4px; }
+  .toast { z-index: 120; }
+
 </style>
   <meta name="theme-color" content="#EA648C">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1455,10 +1621,10 @@
   <link rel="manifest" href="app-manifest.json">
 </head>
 <body>
-<div class="app">
+<div class="app hidden" id="appRoot">
   <header class="topbar">
     <div class="brand">
-      <h1>필라테스 샵 (이름 미정)</h1>
+      <h1>필라테스 샵</h1>
       <p>1:1 개인레슨 전용 · 샛별강사</p>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -1488,7 +1654,7 @@
 
   <!-- MEMBER VIEW (READ-ONLY) -->
   <main id="memberView">
-    <div class="member-filter-bar" id="memberSelectBar" aria-label="회원 선택 미리보기"></div>
+    <div class="member-session-bar" id="memberSessionBar"></div>
 
     <div id="memberMonthlySummary" class="hidden"></div>
 
@@ -1514,6 +1680,10 @@
   <!-- ADMIN VIEW (INSTRUCTOR MANAGES BOOKINGS) -->
   <main id="adminView" class="hidden">
     <div class="admin-hint">
+      <div class="admin-hint-top">
+        <span class="admin-role-badge">샛별강사 전용</span>
+        <button class="admin-logout-btn" id="adminLogoutBtn" type="button">로그아웃</button>
+      </div>
       샛별강사 전용 화면이에요. 날짜별로 예약을 등록·취소하거나, <strong>회원별 보기</strong>로 한 회원의 모든 예약 날짜를 한눈에 볼 수 있어요.
     </div>
     <div class="sub-switch" role="tablist" aria-label="관리자 보기 전환">
@@ -1585,13 +1755,13 @@
     </div>
   </main>
 
-  <div class="customize-box">
+  <div class="customize-box" id="customizeBox">
     <p>샵 이름, 실제 수업 시간대, 수강권 유효기간·가격 등을 알려주시면 바로 반영해 드릴게요.</p>
     <a class="customize-link" href="prompt:필라테스 예약 미니앱에 우리 샵 이름과 실제 시간표·규정 반영해 주세요">내 샵 정보 반영하기</a>
   </div>
 </div>
 
-<nav class="tabbar" id="memberTabbar" aria-label="하단 메뉴">
+<nav class="tabbar hidden" id="memberTabbar" aria-label="하단 메뉴">
   <button class="tab-btn active" id="tabSchedule" type="button">날짜별 확인</button>
   <button class="tab-btn" id="tabBookings" type="button">전체 예약 <span class="tab-badge hidden" id="tabBadge">0</span></button>
 </nav>
@@ -1606,139 +1776,138 @@
   </div>
 </div>
 
+<div class="auth-overlay open" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <span class="auth-badge">필라테스 샵</span>
+    <h2 id="authTitle">회원 예약 조회</h2>
+    <p class="auth-sub" id="authSub">이름과 휴대폰 번호 뒷 4자리를 입력하면 내 수강권과 예약을 확인할 수 있어요.</p>
+    <div id="memberLoginForm">
+      <div class="field">
+        <label for="loginName">이름</label>
+        <input id="loginName" type="text" placeholder="이름을 입력해 주세요" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="loginPhone">휴대폰 번호 뒷 4자리</label>
+        <input id="loginPhone" type="tel" inputmode="numeric" maxlength="4" placeholder="예: 1234" autocomplete="off">
+      </div>
+      <div class="auth-error" id="memberLoginError" aria-live="polite"></div>
+      <button class="btn-primary auth-submit" id="memberLoginBtn" type="button">내 예약 조회하기</button>
+      <button class="auth-switch-link" id="showAdminLoginBtn" type="button">샛별강사 로그인</button>
+    </div>
+    <div id="adminLoginForm" class="hidden">
+      <div class="field">
+        <label for="loginPin">강사님 PIN (4자리)</label>
+        <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리" autocomplete="off">
+      </div>
+      <div class="auth-error" id="adminLoginError" aria-live="polite"></div>
+      <button class="btn-primary auth-submit" id="adminLoginBtn" type="button">강사님 로그인</button>
+      <button class="auth-switch-link" id="showMemberLoginBtn" type="button">회원 조회로 돌아가기</button>
+    </div>
+    <button class="auth-cancel-btn hidden" id="authCancelBtn" type="button">회원 화면으로 돌아가기</button>
+    <div class="auth-foot">1:1 개인레슨 전용 · 샛별강사</div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (function () {
-  var PASS_INFO = {
-    10: { label: "1:1 개인레슨 10회권" },
-    20: { label: "1:1 개인레슨 20회권" },
-    30: { label: "1:1 개인레슨 30회권" }
-  };
-
-  // 2026-12-29 ~ 2027-02-26 (60 days) so 4-week and 8-week monthly bookings all fit cleanly
+  var SUPABASE_URL = "https://yvokamxlfrckpfrwqucf.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_4_fDXTtyabilHD0wX7T3FQ_r5Bl0a4t";
+  var MEMBER_SESSION_KEY = "pilates_member_session_v1";
+  var ADMIN_PIN_KEY = "pilates_admin_pin_v1";
+  var DEFAULT_PAY_PRICES = { "10": 770000, "20": 1440000, "30": 2040000 };
   var DOW_KR = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function pad2(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function idFromDate(dt) {
+    return dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+  }
+
   var DATES = [];
+  var DATES_MAP = {};
   (function () {
-    var start = new Date(2026, 11, 29);
+    var start = new Date();
+    start.setHours(0, 0, 0, 0);
     for (var i = 0; i < 60; i++) {
       var dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-      var y = dt.getFullYear();
+      var id = idFromDate(dt);
       var m = dt.getMonth() + 1;
       var d = dt.getDate();
-      var mm = (m < 10 ? "0" : "") + m;
-      var dd = (d < 10 ? "0" : "") + d;
       var dow = DOW_KR[dt.getDay()];
-      DATES.push({
-        id: y + "-" + mm + "-" + dd,
+      var obj = {
+        id: id,
         dow: dow,
         dowIdx: dt.getDay(),
         day: String(d),
         shortLabel: m + "/" + d + "(" + dow + ")",
         label: m + "월 " + d + "일 (" + dow + ")"
-      });
+      };
+      DATES.push(obj);
+      DATES_MAP[id] = obj;
     }
   })();
+  var TODAY_ID = DATES[0].id;
 
-  // 1:1 personal lesson time slots: 09:00 ~ 21:00 every day
+  function getDateObj(dateId) {
+    if (DATES_MAP[dateId]) return DATES_MAP[dateId];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateId || ""))) return DATES[0];
+    var parts = dateId.split("-");
+    var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    var m = dt.getMonth() + 1;
+    var d = dt.getDate();
+    var dow = DOW_KR[dt.getDay()];
+    return {
+      id: dateId,
+      dow: dow,
+      dowIdx: dt.getDay(),
+      day: String(d),
+      shortLabel: m + "/" + d + "(" + dow + ")",
+      label: m + "월 " + d + "일 (" + dow + ")"
+    };
+  }
+
   var HOURS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"];
   var HALF_HOURS = [];
   for (var hh = 9; hh <= 21; hh++) {
-    var hs = (hh < 10 ? "0" : "") + hh;
+    var hs = pad2(hh);
     HALF_HOURS.push(hs + ":00");
     if (hh < 21) HALF_HOURS.push(hs + ":30");
   }
 
-  var DEFAULT_BOOKINGS = {
-    "2026-12-29_10:00": { member: "김민서", memo: "체형 교정 리포머" },
-    "2026-12-30_13:00": { member: "이수아", memo: "어깨·등 이완" },
-    "2027-01-02_10:00": { member: "박지민", memo: "전신 기구 필라테스" },
-    "2027-01-05_10:00": { member: "김다은", memo: "코어 & 밸런스" },
-    "2027-01-10_11:00": { member: "김다은", memo: "하체·골반 정렬" },
-    "2027-01-16_10:00": { member: "김다은", memo: "전신 체형 교정" },
-    "2027-01-21_14:00": { member: "김다은", memo: "어깨·등 이완" }
+  var state = {
+    mode: "member",
+    adminTab: "date",
+    date: TODAY_ID,
+    activePassId: "",
+    viewMonth: TODAY_ID.slice(0, 7),
+    salesMonth: "all",
+    salesTab: "list",
+    memberSession: null,
+    memberPortal: null,
+    adminPin: null,
+    adminData: null
   };
 
-  var BASE_SLOTS = [];
-  DATES.forEach(function (d) {
-    HOURS.forEach(function (h) {
-      var id = d.id + "_" + h;
-      var def = DEFAULT_BOOKINGS[id] || { member: "", memo: "" };
-      BASE_SLOTS.push({
-        id: id,
-        date: d.id,
-        time: h,
-        dur: "50분",
-        custom: false,
-        defaultMember: def.member,
-        defaultMemo: def.memo
-      });
-    });
-  });
-
-  // Per-slot persistence: "slot_<date>_<HH:MM>" -> { member, memo, status: "scheduled"|"present"|"noshow" }
-  function getAllSlotsForDate(dateId) {
-    var map = {};
-    BASE_SLOTS.forEach(function (s) {
-      if (s.date === dateId) map[s.time] = s;
-    });
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var key = localStorage.key(i);
-        var prefix = "slot_" + dateId + "_";
-        if (key && key.indexOf(prefix) === 0) {
-          var t = key.slice(prefix.length);
-          var raw = localStorage.getItem(key);
-          var parsed = raw ? JSON.parse(raw) : { member: "", memo: "", status: "scheduled" };
-          if (!map[t] && parsed && parsed.member) {
-            map[t] = {
-              id: dateId + "_" + t,
-              date: dateId,
-              time: t,
-              dur: "50분",
-              custom: true,
-              defaultMember: "",
-              defaultMemo: ""
-            };
-          }
-        }
-      }
-    } catch (e) {}
-    return Object.keys(map).sort().map(function (t) { return map[t]; });
+  function $(id) {
+    return document.getElementById(id);
   }
 
-  function getAllSlots() {
-    var arr = [];
-    DATES.forEach(function (d) {
-      arr = arr.concat(getAllSlotsForDate(d.id));
-    });
-    return arr;
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
-  function getSlotData(slot) {
-    try {
-      var raw = localStorage.getItem("slot_" + slot.id);
-      if (raw !== null) {
-        var parsed = JSON.parse(raw);
-        if (!parsed.status) parsed.status = "scheduled";
-        return parsed;
-      }
-    } catch (e) {}
-    return { member: slot.defaultMember, memo: slot.defaultMemo, status: "scheduled" };
-  }
-
-  function setSlotData(slotId, member, memo, isCustom, status) {
-    try {
-      if (!member && isCustom) {
-        localStorage.removeItem("slot_" + slotId);
-      } else {
-        localStorage.setItem("slot_" + slotId, JSON.stringify({
-          member: member || "",
-          memo: memo || "",
-          status: status || "scheduled"
-        }));
-      }
-    } catch (e) {}
+  function formatWon(n) {
+    var num = parseInt(n, 10) || 0;
+    return num.toLocaleString("ko-KR") + "원";
   }
 
   function statusMeta(st) {
@@ -1747,54 +1916,232 @@
     return { label: "예약 확정", badge: "status-booked", chip: "", mc: "" };
   }
 
-  function getSelectedPass() {
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
+  }
+
+  function setButtonBusy(btn, busy, busyText) {
+    if (!btn) return;
+    if (busy) {
+      if (!btn.dataset.originalText) btn.dataset.originalText = btn.textContent;
+      btn.disabled = true;
+      btn.style.opacity = "0.65";
+      if (busyText) btn.textContent = busyText;
+    } else {
+      btn.disabled = false;
+      btn.style.opacity = "";
+      if (btn.dataset.originalText) {
+        btn.textContent = btn.dataset.originalText;
+        delete btn.dataset.originalText;
+      }
+    }
+  }
+
+  async function rpc(fn, params) {
+    var res;
     try {
-      var v = parseInt(localStorage.getItem("pass_total"), 10);
-      if (v === 10 || v === 20 || v === 30) return v;
+      res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(params || {})
+      });
+    } catch (e) {
+      throw new Error("인터넷 연결을 확인해 주세요.");
+    }
+    var text = await res.text();
+    var data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) {}
+    if (!res.ok) {
+      var raw = (data && (data.message || data.details || data.hint)) || "";
+      if (raw.indexOf("crypt(") !== -1) {
+        throw new Error("관리자 PIN 확인 설정이 아직 반영되지 않았어요. 잠시 후 다시 시도해 주세요.");
+      }
+      if (res.status === 404 && !raw) {
+        throw new Error("서버 기능을 찾을 수 없어요. 잠시 후 다시 시도해 주세요.");
+      }
+      throw new Error(raw || "요청을 처리하지 못했어요 (" + res.status + ")");
+    }
+    return data;
+  }
+
+  async function rpcOk(fn, params) {
+    var data = await rpc(fn, params);
+    if (!data || data.ok === false) {
+      throw new Error((data && data.message) || "요청을 처리하지 못했어요.");
+    }
+    return data;
+  }
+
+  function normalizeMember(m) {
+    return {
+      id: m && m.id ? m.id : "",
+      name: (m && m.name) || "",
+      phone_last4: (m && m.phone_last4) || "",
+      memo: (m && m.memo) || ""
+    };
+  }
+
+  function normalizePass(p) {
+    return {
+      id: p && p.id ? p.id : "",
+      member_id: (p && p.member_id) || "",
+      total_sessions: parseInt(p && p.total_sessions, 10) || 0,
+      amount: parseInt(p && p.amount, 10) || 0,
+      method: (p && p.method) || "카드",
+      paid_at: (p && p.paid_at) || "",
+      memo: (p && p.memo) || "",
+      photo: (p && p.photo) || ""
+    };
+  }
+
+  function normalizeBooking(b) {
+    return {
+      id: b && b.id ? b.id : "",
+      member_id: (b && b.member_id) || "",
+      lesson_date: (b && b.lesson_date) || "",
+      lesson_time: (b && b.lesson_time) || "",
+      duration_min: parseInt(b && b.duration_min, 10) || 50,
+      status: (b && b.status) || "scheduled",
+      memo: (b && b.memo) || ""
+    };
+  }
+
+  function normalizePortal(data) {
+    return {
+      member: {
+        id: (data.member && data.member.id) || "",
+        name: (data.member && data.member.name) || ""
+      },
+      used_total: parseInt(data.used_total, 10) || 0,
+      passes: (data.passes || []).map(function (p) {
+        return {
+          id: p.id,
+          total_sessions: parseInt(p.total_sessions, 10) || 0,
+          paid_at: p.paid_at || "",
+          memo: p.memo || ""
+        };
+      }),
+      bookings: (data.bookings || []).map(function (b) {
+        return {
+          id: b.id,
+          lesson_date: b.lesson_date || "",
+          lesson_time: b.lesson_time || "",
+          duration_min: parseInt(b.duration_min, 10) || 50,
+          status: b.status || "scheduled",
+          memo: b.memo || ""
+        };
+      })
+    };
+  }
+
+  function applyAdminData(data) {
+    state.adminData = {
+      settings: data.settings || {},
+      members: (data.members || []).map(normalizeMember),
+      passes: (data.passes || []).map(normalizePass),
+      bookings: (data.bookings || []).map(normalizeBooking)
+    };
+  }
+
+  function loadMemberSession() {
+    try {
+      var raw = localStorage.getItem(MEMBER_SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (s && s.name && /^\d{4}$/.test(String(s.phone_last4 || ""))) return s;
     } catch (e) {}
-    return 10;
+    return null;
   }
 
-  function setSelectedPass(n) {
-    try { localStorage.setItem("pass_total", String(n)); } catch (e) {}
+  function saveMemberSession(session) {
+    try { localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify(session)); } catch (e) {}
   }
 
-  var state = {
-    mode: "member",
-    adminTab: "date",
-    tab: "schedule",
-    date: DATES[0].id,
-    activeMember: "김다은",
-    activePassId: "",
-    viewMonth: "2027-01",
-    salesMonth: "all",
-    salesTab: "list"
-  };
+  function clearMemberSession() {
+    try { localStorage.removeItem(MEMBER_SESSION_KEY); } catch (e) {}
+  }
 
-  var DEFAULT_PAY_PRICES = { "10": 770000, "20": 1440000, "30": 2040000 };
-  var DEFAULT_PAYMENTS = [
-    { id: "pay_seed1", date: "2026-12-29", member: "김민서", pass: "10", amount: 770000, method: "카드", memo: "신규 등록" },
-    { id: "pay_seed2", date: "2026-12-30", member: "이수아", pass: "20", amount: 1440000, method: "계좌이체", memo: "재등록" },
-    { id: "pay_seed3", date: "2027-01-05", member: "김다은", pass: "20", amount: 1440000, method: "카드", memo: "20회 등록" }
-  ];
+  function getStoredAdminPin() {
+    try {
+      var pin = sessionStorage.getItem(ADMIN_PIN_KEY);
+      return /^\d{4}$/.test(String(pin || "")) ? pin : null;
+    } catch (e) {
+      return null;
+    }
+  }
 
-  function getMemberPasses(memberName, usedTotal) {
-    var list = getPayments().filter(function (p) {
-      var n = parseInt(p.pass, 10);
-      return p.member === memberName && !isNaN(n) && n > 0;
-    }).sort(function (a, b) {
-      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
-      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+  function setStoredAdminPin(pin) {
+    try { sessionStorage.setItem(ADMIN_PIN_KEY, pin); } catch (e) {}
+  }
+
+  function removeStoredAdminPin() {
+    try { sessionStorage.removeItem(ADMIN_PIN_KEY); } catch (e) {}
+  }
+
+  function getAdminPin() {
+    return state.adminPin || getStoredAdminPin();
+  }
+
+  async function loadMemberPortal(session) {
+    var data = await rpcOk("get_member_portal", {
+      p_name: session.name,
+      p_phone_last4: session.phone_last4
     });
-    var leftToAssign = Math.max(0, usedTotal || 0);
-    return list.map(function (p, idx) {
-      var cap = parseInt(p.pass, 10);
-      var used = Math.min(cap, leftToAssign);
-      leftToAssign = Math.max(0, leftToAssign - used);
+    state.memberPortal = normalizePortal(data);
+    state.memberSession = {
+      id: state.memberPortal.member.id,
+      name: state.memberPortal.member.name,
+      phone_last4: session.phone_last4
+    };
+    saveMemberSession(state.memberSession);
+  }
+
+  async function reloadAdminData() {
+    var pin = getAdminPin();
+    if (!pin) throw new Error("다시 로그인해 주세요.");
+    var data = await rpcOk("admin_load_all", { p_pin: pin });
+    applyAdminData(data);
+  }
+
+  function sortMembers(list) {
+    return list.slice().sort(function (a, b) {
+      if (a.name !== b.name) return a.name < b.name ? -1 : 1;
+      return a.phone_last4 < b.phone_last4 ? -1 : (a.phone_last4 > b.phone_last4 ? 1 : 0);
+    });
+  }
+
+  function getMemberById(id) {
+    if (!state.adminData) return null;
+    for (var i = 0; i < state.adminData.members.length; i++) {
+      if (state.adminData.members[i].id === id) return state.adminData.members[i];
+    }
+    return null;
+  }
+
+  function getMemberName(id) {
+    var m = getMemberById(id);
+    return m ? m.name : "알 수 없는 회원";
+  }
+
+  function buildPassesWithUsage(passesAsc, usedTotal) {
+    var left = Math.max(0, parseInt(usedTotal, 10) || 0);
+    return passesAsc.map(function (p, idx) {
+      var cap = parseInt(p.total_sessions, 10) || 0;
+      var used = Math.min(cap, left);
+      left = Math.max(0, left - used);
       return {
         id: p.id,
         index: idx + 1,
-        date: p.date,
+        date: p.paid_at,
         cap: cap,
         used: used,
         remaining: Math.max(0, cap - used),
@@ -1804,429 +2151,201 @@
     });
   }
 
-  function getPayments() {
-    var map = {};
-    DEFAULT_PAYMENTS.forEach(function (p) { map[p.id] = p; });
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var key = localStorage.key(i);
-        if (key && key.indexOf("pay_") === 0) {
-          var raw = localStorage.getItem(key);
-          var parsed = raw ? JSON.parse(raw) : null;
-          if (parsed && parsed.deleted) {
-            delete map[key];
-          } else if (parsed && parsed.id) {
-            map[parsed.id] = parsed;
-          }
-        }
+  function getMemberPortalPasses() {
+    if (!state.memberPortal) return [];
+    var list = state.memberPortal.passes.slice().sort(function (a, b) {
+      if (a.paid_at !== b.paid_at) return a.paid_at < b.paid_at ? -1 : 1;
+      return 0;
+    });
+    return buildPassesWithUsage(list, state.memberPortal.used_total);
+  }
+
+  function getAdminPassesForMember(memberId) {
+    if (!state.adminData) return [];
+    var list = state.adminData.passes.filter(function (p) { return p.member_id === memberId; });
+    list.reverse(); // admin_load_all is paid_at DESC, created_at DESC -> reverse to ASC
+    list.sort(function (a, b) {
+      if (a.paid_at !== b.paid_at) return a.paid_at < b.paid_at ? -1 : 1;
+      return 0;
+    });
+    var used = 0;
+    state.adminData.bookings.forEach(function (b) {
+      if (b.member_id === memberId && (b.status === "present" || b.status === "noshow")) used++;
+    });
+    return buildPassesWithUsage(list, used);
+  }
+
+  function makeMemberEntry(b) {
+    var member = state.memberPortal ? state.memberPortal.member : { id: "", name: "" };
+    return {
+      bookingId: b.id,
+      memberId: member.id,
+      member: member.name,
+      memo: b.memo || "",
+      status: b.status || "scheduled",
+      slot: {
+        id: b.lesson_date + "_" + b.lesson_time,
+        date: b.lesson_date,
+        time: b.lesson_time,
+        dur: (b.duration_min || 50) + "분",
+        custom: HOURS.indexOf(b.lesson_time) === -1
       }
-    } catch (e) {}
-    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
-      return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0);
+    };
+  }
+
+  function makeAdminEntry(b) {
+    return {
+      bookingId: b.id,
+      memberId: b.member_id,
+      member: getMemberName(b.member_id),
+      memo: b.memo || "",
+      status: b.status || "scheduled",
+      slot: {
+        id: b.lesson_date + "_" + b.lesson_time,
+        date: b.lesson_date,
+        time: b.lesson_time,
+        dur: (b.duration_min || 50) + "분",
+        custom: HOURS.indexOf(b.lesson_time) === -1,
+        booking: b
+      }
+    };
+  }
+
+  function getMemberEntries() {
+    if (!state.memberPortal) return [];
+    return state.memberPortal.bookings.map(makeMemberEntry).sort(function (a, b) {
+      if (a.slot.date !== b.slot.date) return a.slot.date < b.slot.date ? -1 : 1;
+      return a.slot.time < b.slot.time ? -1 : (a.slot.time > b.slot.time ? 1 : 0);
     });
   }
 
-  function savePayment(item) {
-    try { localStorage.setItem(item.id, JSON.stringify(item)); } catch (e) {}
+  function getAdminEntries() {
+    if (!state.adminData) return [];
+    return state.adminData.bookings.map(makeAdminEntry).sort(function (a, b) {
+      if (a.slot.date !== b.slot.date) return a.slot.date < b.slot.date ? -1 : 1;
+      return a.slot.time < b.slot.time ? -1 : (a.slot.time > b.slot.time ? 1 : 0);
+    });
   }
 
-  function deletePayment(id) {
-    try {
-      if (id.indexOf("pay_seed") === 0) {
-        localStorage.setItem(id, JSON.stringify({ id: id, deleted: true }));
-      } else {
-        localStorage.removeItem(id);
-      }
-    } catch (e) {}
-  }
-
-  function formatWon(n) {
-    var num = parseInt(n, 10) || 0;
-    return num.toLocaleString("ko-KR") + "원";
-  }
-
-  function getDateObj(dateId) {
-    for (var i = 0; i < DATES.length; i++) {
-      if (DATES[i].id === dateId) return DATES[i];
+  function findAdminBooking(dateId, timeStr) {
+    if (!state.adminData) return null;
+    for (var i = 0; i < state.adminData.bookings.length; i++) {
+      var b = state.adminData.bookings[i];
+      if (b.lesson_date === dateId && b.lesson_time === timeStr) return b;
     }
-    return DATES[0];
+    return null;
   }
 
-  function getAllBooked() {
-    var arr = [];
-    getAllSlots().forEach(function (s) {
-      var d = getSlotData(s);
-      if (d.member) arr.push({ slot: s, member: d.member, memo: d.memo, status: d.status || "scheduled" });
+  function getAdminBookingMap() {
+    var map = {};
+    if (!state.adminData) return map;
+    state.adminData.bookings.forEach(function (b) {
+      map[b.lesson_date + "_" + b.lesson_time] = b;
     });
-    return arr;
+    return map;
   }
 
-  function getUniqueMembers() {
-    var seen = {};
-    var names = [];
-    getAllBooked().forEach(function (b) {
-      if (!seen[b.member]) {
-        seen[b.member] = true;
-        names.push(b.member);
-      }
-    });
-    return names.sort();
-  }
-
-  function getFilteredMemberBooked() {
-    var all = getAllBooked();
-    if (state.activeMember === "전체") return all;
-    return all.filter(function (b) { return b.member === state.activeMember; });
-  }
-
-  function hasBookingOnDate(dateId, memberFilter) {
-    var list = getAllSlotsForDate(dateId);
-    for (var i = 0; i < list.length; i++) {
-      var m = getSlotData(list[i]).member;
-      if (m && (!memberFilter || memberFilter === "전체" || m === memberFilter)) return true;
+  function hasAdminBookingOnDate(dateId) {
+    if (!state.adminData) return false;
+    for (var i = 0; i < state.adminData.bookings.length; i++) {
+      if (state.adminData.bookings[i].lesson_date === dateId) return true;
     }
     return false;
   }
 
-  var toastTimer = null;
-  function showToast(msg) {
-    var el = document.getElementById("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
-  }
-
-  function renderHeaderStats() {
-    var isSingleMember = state.activeMember !== "전체";
-    var booked = getFilteredMemberBooked();
-    var usedTotal = booked.filter(function (b) { return b.status === "present" || b.status === "noshow"; }).length;
-    var upcomingCount = booked.length - usedTotal;
-
-    var previewTabsEl = document.getElementById("previewPassTabs");
-    var memberTabsEl = document.getElementById("memberPassTabs");
-
-    if (isSingleMember) {
-      var passes = getMemberPasses(state.activeMember, usedTotal);
-      if (previewTabsEl) previewTabsEl.classList.add("hidden");
-
-      if (passes.length > 0) {
-        var visiblePasses = passes.filter(function (p) { return !p.isDone; });
-        var displayPasses = visiblePasses.length > 0 ? visiblePasses : [passes[passes.length - 1]];
-        var active = displayPasses.find(function (p) { return p.id === state.activePassId; });
-        if (!active) {
-          active = displayPasses[0];
-          state.activePassId = active.id;
-        }
-        var isCurrent = visiblePasses.length > 0 && active.id === visiblePasses[0].id;
-        var stateSuffix = active.isDone ? " (완료)" : (visiblePasses.length >= 2 ? (isCurrent ? " · 진행 중" : " · 대기") : "");
-        var titlePrefix = state.activeMember + " 회원님 · 1:1 개인레슨 " + active.cap + "회권" + stateSuffix;
-        document.getElementById("passTitle").textContent = titlePrefix;
-        document.getElementById("remainingCount").textContent = active.remaining + "회";
-        document.getElementById("upcomingBadge").textContent = active.isDone
-          ? ("완료 · " + active.cap + "/" + active.cap)
-          : (active.used > 0
-            ? ("사용 " + active.used + " · 예정 " + upcomingCount)
-            : ("예정 " + upcomingCount + "건"));
-
-        if (memberTabsEl) {
-          if (visiblePasses.length >= 2) {
-            memberTabsEl.classList.remove("hidden");
-            memberTabsEl.innerHTML = "";
-            visiblePasses.forEach(function (p, i) {
-              var tb = document.createElement("button");
-              tb.type = "button";
-              tb.className = "pass-tab" + (p.id === active.id ? " active" : "");
-              tb.textContent = (i === 0 ? "진행 · " : "대기 · ") + p.cap + "회";
-              tb.addEventListener("click", function () {
-                state.activePassId = p.id;
-                renderHeaderStats();
-              });
-              memberTabsEl.appendChild(tb);
-            });
-          } else {
-            memberTabsEl.classList.add("hidden");
-            memberTabsEl.innerHTML = "";
-          }
-        }
-      } else {
-        var fallbackPass = getSelectedPass();
-        document.getElementById("passTitle").textContent = state.activeMember + " 회원님 · 1:1 개인레슨 " + fallbackPass + "회권";
-        document.getElementById("remainingCount").textContent = Math.max(0, fallbackPass - usedTotal) + "회";
-        document.getElementById("upcomingBadge").textContent = usedTotal > 0
-          ? ("사용 " + usedTotal + " · 예정 " + upcomingCount)
-          : ("예정 " + upcomingCount + "건");
-        if (memberTabsEl) {
-          memberTabsEl.classList.add("hidden");
-          memberTabsEl.innerHTML = "";
-        }
-      }
-    } else {
-      var totalPass = getSelectedPass();
-      document.getElementById("passTitle").textContent = "1:1 개인레슨 " + totalPass + "회권";
-      document.getElementById("remainingCount").textContent = Math.max(0, totalPass - usedTotal) + "회";
-      document.getElementById("upcomingBadge").textContent = usedTotal > 0
-        ? ("사용 " + usedTotal + " · 예정 " + upcomingCount)
-        : ("예정 " + upcomingCount + "건");
-      if (previewTabsEl) previewTabsEl.classList.remove("hidden");
-      if (memberTabsEl) {
-        memberTabsEl.classList.add("hidden");
-        memberTabsEl.innerHTML = "";
-      }
-      document.querySelectorAll("#previewPassTabs .pass-tab").forEach(function (btn) {
-        btn.classList.toggle("active", parseInt(btn.getAttribute("data-pass"), 10) === totalPass);
-      });
-    }
-
-    var badge = document.getElementById("tabBadge");
-    if (upcomingCount > 0) {
-      badge.textContent = String(upcomingCount);
-      badge.classList.remove("hidden");
-    } else {
-      badge.classList.add("hidden");
-    }
-  }
-
-  function renderMemberSelectBar() {
-    var box = document.getElementById("memberSelectBar");
-    var members = getUniqueMembers();
-    if (state.activeMember !== "전체" && members.indexOf(state.activeMember) === -1) {
-      state.activeMember = "전체";
-    }
-    box.innerHTML = "";
-
-    var allBtn = document.createElement("button");
-    allBtn.type = "button";
-    allBtn.className = "mf-btn" + (state.activeMember === "전체" ? " active" : "");
-    allBtn.style.flexShrink = "0";
-    allBtn.style.minHeight = "40px";
-    allBtn.textContent = "전체 미리보기";
-    allBtn.addEventListener("click", function () {
-      state.activeMember = "전체";
-      state.activePassId = "";
-      renderAll();
+  function getDaySlotsAdmin(dateId) {
+    var slots = HOURS.map(function (t) {
+      return {
+        id: dateId + "_" + t,
+        date: dateId,
+        time: t,
+        dur: "50분",
+        custom: false
+      };
     });
-    box.appendChild(allBtn);
-
-    var wrap = document.createElement("div");
-    wrap.className = "member-search-wrap";
-
-    var input = document.createElement("input");
-    input.type = "text";
-    input.className = "member-search-input";
-    input.placeholder = "회원 이름 검색";
-    input.value = state.activeMember === "전체" ? "" : state.activeMember;
-    input.setAttribute("aria-label", "회원 이름 검색");
-    wrap.appendChild(input);
-
-    var clearBtn = document.createElement("button");
-    clearBtn.type = "button";
-    clearBtn.className = "member-search-clear" + (input.value ? "" : " hidden");
-    clearBtn.textContent = "×";
-    clearBtn.setAttribute("aria-label", "검색 지우기");
-    wrap.appendChild(clearBtn);
-
-    var dropdown = document.createElement("div");
-    dropdown.className = "member-search-dropdown hidden";
-    wrap.appendChild(dropdown);
-
-    function renderList(q) {
-      var query = (q || "").trim().toLowerCase();
-      var matches = members.filter(function (name) {
-        return !query || name.toLowerCase().indexOf(query) !== -1;
-      });
-      dropdown.innerHTML = "";
-      if (matches.length === 0) {
-        dropdown.innerHTML = '<div class="member-search-empty">일치하는 회원님이 없어요</div>';
-      } else {
-        matches.forEach(function (name) {
-          var item = document.createElement("button");
-          item.type = "button";
-          item.className = "member-search-item" + (state.activeMember === name ? " active" : "");
-          item.innerHTML = '<span>' + escapeHtml(name) + ' 회원님</span><span style="font-size:12px;color:var(--ink-3)">선택</span>';
-          item.addEventListener("mousedown", function (ev) {
-            ev.preventDefault();
-            state.activeMember = name;
-            state.activePassId = "";
-            dropdown.classList.add("hidden");
-            renderAll();
+    if (state.adminData) {
+      state.adminData.bookings.forEach(function (b) {
+        if (b.lesson_date === dateId && HOURS.indexOf(b.lesson_time) === -1) {
+          slots.push({
+            id: dateId + "_" + b.lesson_time,
+            date: dateId,
+            time: b.lesson_time,
+            dur: (b.duration_min || 50) + "분",
+            custom: true,
+            booking: b
           });
-          dropdown.appendChild(item);
-        });
-      }
-      dropdown.classList.remove("hidden");
-    }
-
-    input.addEventListener("focus", function () {
-      renderList(input.value === state.activeMember ? "" : input.value);
-    });
-
-    input.addEventListener("input", function () {
-      clearBtn.classList.toggle("hidden", !input.value);
-      renderList(input.value);
-    });
-
-    input.addEventListener("blur", function () {
-      setTimeout(function () {
-        dropdown.classList.add("hidden");
-        input.value = state.activeMember === "전체" ? "" : state.activeMember;
-        clearBtn.classList.toggle("hidden", !input.value);
-      }, 150);
-    });
-
-    clearBtn.addEventListener("mousedown", function (ev) {
-      ev.preventDefault();
-      input.value = "";
-      clearBtn.classList.add("hidden");
-      if (state.activeMember !== "전체") {
-        state.activeMember = "전체";
-        state.activePassId = "";
-        renderAll();
-      } else {
-        input.focus();
-        renderList("");
-      }
-    });
-
-    box.appendChild(wrap);
-  }
-
-  function renderDateStrip(containerId, memberFilter) {
-    var box = document.getElementById(containerId);
-    box.innerHTML = "";
-    DATES.forEach(function (d) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "date-chip" + (d.id === state.date ? " active" : "") + (hasBookingOnDate(d.id, memberFilter) ? " has-booking" : "");
-      btn.innerHTML = '<span class="dow">' + d.dow + '</span><span class="day">' + d.day + '</span><span class="dot"></span>';
-      btn.addEventListener("click", function () {
-        state.date = d.id;
-        renderAll();
+        }
       });
-      box.appendChild(btn);
-    });
+    }
+    slots.sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
+    return slots;
   }
 
-  function renderMemberDay() {
-    var dObj = getDateObj(state.date);
-    document.getElementById("selectedDateLabel").textContent = dObj.label;
-
-    var dayBooked = getAllSlotsForDate(state.date).filter(function (s) {
-      var m = getSlotData(s).member;
-      return !!m && (state.activeMember === "전체" || m === state.activeMember);
-    });
-
-    document.getElementById("memberDaySummary").textContent =
-      dayBooked.length > 0 ? "예약 " + dayBooked.length + "건 있음" : "예약 없음";
-
-    var box = document.getElementById("memberDayList");
-    box.innerHTML = "";
-
-    if (dayBooked.length === 0) {
-      box.innerHTML = '<div class="panel empty">이날 잡혀 있는 예약이 없어요.<br>예약을 원하시면 샛별강사에게 말씀해 주세요.</div>';
-      return;
-    }
-
-    dayBooked.forEach(function (slot) {
-      var d = getSlotData(slot);
-      var sm = statusMeta(d.status);
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "class-card is-booked";
-      var who = state.activeMember === "전체" ? " (" + escapeHtml(d.member) + "님)" : "";
-      btn.innerHTML =
-        '<div class="time-col"><div class="start">' + slot.time + '</div><div class="dur">' + slot.dur + '</div></div>' +
-        '<div class="info-col"><div class="class-title">1:1 개인레슨' + who + '</div><div class="class-meta"><strong>샛별강사</strong>' + (d.memo ? ' · ' + escapeHtml(d.memo) : '') + ' · 프라이빗룸</div></div>' +
-        '<span class="status-badge ' + sm.badge + '">' + sm.label + '</span>';
-      btn.addEventListener("click", function () { openMemberDetail(slot); });
-      box.appendChild(btn);
-    });
+  function getSlotDataAdmin(slot) {
+    var b = slot.booking || findAdminBooking(slot.date, slot.time);
+    if (!b) return { member: "", member_id: "", memo: "", status: "scheduled", booking: null };
+    return {
+      member: getMemberName(b.member_id),
+      member_id: b.member_id,
+      memo: b.memo || "",
+      status: b.status || "scheduled",
+      booking: b
+    };
   }
 
-  function renderAllBookingsPanel() {
-    var box = document.getElementById("myBookingsList");
-    var heading = document.getElementById("memberAllHeading");
-    heading.textContent = state.activeMember === "전체" ? "전체 예약된 일정" : state.activeMember + " 회원님 예약 일정";
-    var entries = getFilteredMemberBooked();
-    if (entries.length === 0) {
-      box.innerHTML = '<div class="empty">아직 확정된 예약이 없어요.<br>샛별강사가 예약을 등록하면 여기에 바로 표시돼요.</div>';
-      return;
-    }
-    box.innerHTML = "";
-    entries.forEach(function (entry) {
-      var slot = entry.slot;
-      var dObj = getDateObj(slot.date);
-      var sm = statusMeta(entry.status);
-      var row = document.createElement("div");
-      row.className = "booking-item";
-      var who = state.activeMember === "전체" ? " · " + escapeHtml(entry.member) + "님" : "";
-      row.innerHTML =
-        '<div><div class="b-title">' + dObj.shortLabel + ' ' + slot.time + '</div><div class="b-sub">1:1 개인레슨' + who + (entry.memo ? ' · ' + escapeHtml(entry.memo) : '') + '</div></div>' +
-        '<span class="status-badge ' + sm.badge + '" style="min-height:28px;padding:0 10px;font-size:11px">' + sm.label + '</span>';
-      box.appendChild(row);
-    });
+  function monthLabel(ym) {
+    var p = String(ym || "").split("-");
+    return p.length >= 2 ? (parseInt(p[1], 10) + "월") : ym;
   }
 
-  function renderAdminView() {
-    document.getElementById("adminTabDate").classList.toggle("active", state.adminTab === "date");
-    document.getElementById("adminTabMember").classList.toggle("active", state.adminTab === "member");
-    document.getElementById("adminTabRoster").classList.toggle("active", state.adminTab === "roster");
-    document.getElementById("adminTabSales").classList.toggle("active", state.adminTab === "sales");
-    document.getElementById("adminDateSection").classList.toggle("hidden", state.adminTab !== "date");
-    document.getElementById("adminMemberSection").classList.toggle("hidden", state.adminTab !== "member");
-    document.getElementById("adminRosterSection").classList.toggle("hidden", state.adminTab !== "roster");
-    document.getElementById("adminSalesSection").classList.toggle("hidden", state.adminTab !== "sales");
+  function monthFullLabel(ym) {
+    var p = String(ym || "").split("-");
+    return p.length >= 2 ? (p[0] + "년 " + parseInt(p[1], 10) + "월") : ym;
+  }
 
-    if (state.adminTab === "member") {
-      renderAdminMemberGroups();
-      return;
+  function getEntryMonths(entries, includeAroundCurrent) {
+    var seen = {};
+    var months = [];
+    function add(ym) {
+      if (ym && !seen[ym]) {
+        seen[ym] = true;
+        months.push(ym);
+      }
     }
-    if (state.adminTab === "roster") {
-      renderAdminRoster();
-      return;
+    if (includeAroundCurrent) {
+      var base = TODAY_ID.slice(0, 7);
+      var y = parseInt(base.slice(0, 4), 10);
+      var m = parseInt(base.slice(5, 7), 10);
+      var prev = new Date(y, m - 2, 1);
+      var next = new Date(y, m, 1);
+      add(idFromDate(prev).slice(0, 7));
+      add(base);
+      add(idFromDate(next).slice(0, 7));
     }
-    if (state.adminTab === "sales") {
-      renderSalesView();
-      return;
-    }
-
-    renderDateStrip("adminDateStrip", "전체");
-    var daySlots = getAllSlotsForDate(state.date);
-    var bookedCount = 0;
-    daySlots.forEach(function (s) { if (getSlotData(s).member) bookedCount++; });
-
-    document.getElementById("adminKpis").innerHTML =
-      '<div class="kpi"><div class="k-label">이날 예약</div><div class="k-val">' + bookedCount + '건</div></div>' +
-      '<div class="kpi"><div class="k-label">빈 시간</div><div class="k-val">' + (daySlots.length - bookedCount) + '개</div></div>' +
-      '<div class="kpi"><div class="k-label">전체 예약</div><div class="k-val">' + getAllBooked().length + '건</div></div>';
-
-    document.getElementById("adminDateLabel").textContent = getDateObj(state.date).label + " 예약";
-    var box = document.getElementById("adminClassList");
-    box.innerHTML = "";
-
-    daySlots.forEach(function (slot) {
-      var d = getSlotData(slot);
-      var isBooked = !!d.member;
-      var sm = statusMeta(d.status);
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "class-card" + (isBooked ? " is-booked" : "");
-      btn.innerHTML =
-        '<div class="time-col"><div class="start">' + slot.time + '</div><div class="dur">' + slot.dur + '</div></div>' +
-        '<div class="info-col">' +
-          '<div class="class-title">' + (isBooked ? escapeHtml(d.member) + ' 회원님' : '빈 시간 (예약 가능)') + '</div>' +
-          '<div class="class-meta">' + (isBooked ? (d.memo ? escapeHtml(d.memo) : '1:1 개인레슨') + (slot.custom ? ' · 30분 추가' : '') + ' · 프라이빗룸' : '탭해서 회원 예약 등록') + '</div>' +
-        '</div>' +
-        '<span class="status-badge ' + (isBooked ? sm.badge : 'status-add') + '">' + (isBooked ? (d.status === "scheduled" ? "예정" : sm.label) : '+ 등록') + '</span>';
-      btn.addEventListener("click", function () { openAdminSheet(slot); });
-      box.appendChild(btn);
+    (entries || []).forEach(function (e) {
+      var ym = (e.slot && e.slot.date ? e.slot.date : (e.lesson_date || e.paid_at || "")).slice(0, 7);
+      if (ym) add(ym);
     });
+    return months.sort();
+  }
+
+  function chooseViewMonth(entries) {
+    var cur = TODAY_ID.slice(0, 7);
+    var months = (entries || []).map(function (e) {
+      return (e.slot && e.slot.date ? e.slot.date : "").slice(0, 7);
+    }).filter(function (x) { return !!x; });
+    if (months.indexOf(cur) !== -1) return cur;
+    var future = months.filter(function (ym) { return ym > cur; }).sort();
+    if (future.length > 0) return future[0];
+    var past = months.filter(function (ym) { return ym < cur; }).sort();
+    if (past.length > 0) return past[past.length - 1];
+    return cur;
   }
 
   function buildMonthCalendarHtml(yearMonth, entries) {
     var parts = yearMonth.split("-");
     var year = parseInt(parts[0], 10);
-    var month = parseInt(parts[1], 10); // 1-based
+    var month = parseInt(parts[1], 10);
     var firstDow = new Date(year, month - 1, 1).getDay();
     var daysInMonth = new Date(year, month, 0).getDate();
 
@@ -2250,7 +2369,9 @@
       var list = byDay[d];
       if (list && list.length > 0) {
         var sm = statusMeta(list[0].status);
-        html += '<div class="mc-cell booked ' + sm.mc + '"><span>' + d + '</span><span class="mc-time">' + (list[0].status === "noshow" ? "노쇼" : (list[0].status === "present" ? "출석" : list[0].slot.time)) + '</span></div>';
+        var tag = list[0].status === "noshow" ? "노쇼" : (list[0].status === "present" ? "출석" : list[0].slot.time);
+        if (list.length > 1) tag += " 외" + (list.length - 1);
+        html += '<div class="mc-cell booked ' + sm.mc + '"><span>' + d + '</span><span class="mc-time">' + escapeHtml(tag) + '</span></div>';
       } else {
         html += '<div class="mc-cell"><span>' + d + '</span></div>';
       }
@@ -2259,37 +2380,301 @@
     return html;
   }
 
-  function renderMemberMonthlySummary() {
-    var box = document.getElementById("memberMonthlySummary");
-    var schedLayout = document.getElementById("memberScheduleLayout");
-    if (state.activeMember === "전체") {
-      box.classList.add("hidden");
-      schedLayout.classList.remove("hidden");
+  function showAuthOverlay(which) {
+    $("authOverlay").classList.add("open");
+    $("appRoot").classList.add("hidden");
+    $("memberTabbar").classList.add("hidden");
+    switchAuthForm(which || "member");
+    updateAuthCancel();
+  }
+
+  function hideAuthOverlay() {
+    $("authOverlay").classList.remove("open");
+    $("appRoot").classList.remove("hidden");
+    updateAuthCancel();
+  }
+
+  function switchAuthForm(which) {
+    var isAdmin = which === "admin";
+    $("memberLoginForm").classList.toggle("hidden", isAdmin);
+    $("adminLoginForm").classList.toggle("hidden", !isAdmin);
+    $("authTitle").textContent = isAdmin ? "샛별강사 로그인" : "회원 예약 조회";
+    $("authSub").textContent = isAdmin
+      ? "강사님 PIN 4자리를 입력하면 회원·예약·매출을 관리할 수 있어요."
+      : "이름과 휴대폰 번호 뒷 4자리를 입력하면 내 수강권과 예약을 확인할 수 있어요.";
+    $("memberLoginError").textContent = "";
+    $("adminLoginError").textContent = "";
+    if (isAdmin) {
+      var pinEl = $("loginPin");
+      if (pinEl) pinEl.value = "";
+      setTimeout(function () { if (pinEl) pinEl.focus(); }, 50);
+    }
+  }
+
+  function updateAuthCancel() {
+    var btn = $("authCancelBtn");
+    if (!btn) return;
+    var canReturnAdmin = !!(state.adminPin && state.adminData);
+    var canReturnMember = !!(state.memberSession && state.memberPortal);
+    var canCancel = canReturnAdmin || canReturnMember;
+    btn.classList.toggle("hidden", !canCancel);
+    if (canReturnMember && state.mode === "member") btn.textContent = "회원 화면으로 돌아가기";
+    else btn.textContent = "강사님 화면으로 돌아가기";
+  }
+
+  async function handleMemberLogin() {
+    var nameEl = $("loginName");
+    var phoneEl = $("loginPhone");
+    var errEl = $("memberLoginError");
+    var btn = $("memberLoginBtn");
+    var name = (nameEl.value || "").trim();
+    var phone = (phoneEl.value || "").replace(/[^0-9]/g, "").slice(0, 4);
+    phoneEl.value = phone;
+    errEl.textContent = "";
+    if (!name) {
+      errEl.textContent = "이름을 입력해 주세요.";
+      nameEl.focus();
       return;
     }
+    if (!/^\d{4}$/.test(phone)) {
+      errEl.textContent = "휴대폰 번호 뒷 4자리를 입력해 주세요.";
+      phoneEl.focus();
+      return;
+    }
+    setButtonBusy(btn, true, "조회 중...");
+    try {
+      await loadMemberPortal({ name: name, phone_last4: phone });
+      state.mode = "member";
+      state.activePassId = "";
+      state.viewMonth = chooseViewMonth(getMemberEntries());
+      $("loginPhone").value = "";
+      hideAuthOverlay();
+      renderAll();
+      showToast(state.memberPortal.member.name + " 회원님, 반가워요!");
+    } catch (e) {
+      errEl.textContent = e.message || "회원 정보를 확인하지 못했어요.";
+    } finally {
+      setButtonBusy(btn, false);
+    }
+  }
 
-    var allForMember = getFilteredMemberBooked();
-    var months = ["2026-12", "2027-01", "2027-02"];
-    var monthLabels = { "2026-12": "12월", "2027-01": "1월", "2027-02": "2월" };
-    var inMonth = allForMember.filter(function (e) { return e.slot.date.indexOf(state.viewMonth) === 0; });
+  async function handleAdminLogin() {
+    var pinEl = $("loginPin");
+    var errEl = $("adminLoginError");
+    var btn = $("adminLoginBtn");
+    var pin = (pinEl.value || "").replace(/[^0-9]/g, "").slice(0, 4);
+    pinEl.value = pin;
+    errEl.textContent = "";
+    if (!/^\d{4}$/.test(pin)) {
+      errEl.textContent = "PIN 4자리를 입력해 주세요.";
+      pinEl.focus();
+      return;
+    }
+    setButtonBusy(btn, true, "확인 중...");
+    try {
+      var data = await rpcOk("admin_load_all", { p_pin: pin });
+      state.adminPin = pin;
+      setStoredAdminPin(pin);
+      applyAdminData(data);
+      state.mode = "admin";
+      pinEl.value = "";
+      hideAuthOverlay();
+      renderAll();
+      showToast("샛별강사님, 로그인됐어요!");
+    } catch (e) {
+      errEl.textContent = e.message || "PIN을 확인하지 못했어요.";
+    } finally {
+      setButtonBusy(btn, false);
+    }
+  }
 
-    box.classList.remove("hidden");
-    schedLayout.classList.add("hidden");
+  function memberLogout() {
+    clearMemberSession();
+    state.memberSession = null;
+    state.memberPortal = null;
+    state.activePassId = "";
+    closeSheet();
+    showAuthOverlay("member");
+  }
+
+  function adminLogout() {
+    removeStoredAdminPin();
+    state.adminPin = null;
+    state.adminData = null;
+    closeSheet();
+    if (state.memberSession && state.memberPortal) {
+      state.mode = "member";
+      hideAuthOverlay();
+      renderAll();
+      showToast("로그아웃됐어요");
+    } else {
+      state.mode = "member";
+      showAuthOverlay("member");
+    }
+  }
+
+  function syncLayout() {
+    var isAdmin = state.mode === "admin" && !!state.adminData;
+    $("memberView").classList.toggle("hidden", isAdmin);
+    $("adminView").classList.toggle("hidden", !isAdmin);
+    $("passBanner").classList.toggle("hidden", isAdmin);
+    $("customizeBox").classList.toggle("hidden", !isAdmin);
+    $("memberTabbar").classList.add("hidden");
+    $("modeMember").classList.toggle("active", !isAdmin);
+    $("modeAdmin").classList.toggle("active", isAdmin);
+    $("modeMember").textContent = state.adminPin ? "회원 화면" : "회원";
+    $("modeAdmin").textContent = state.adminPin ? "샛별강사" : "강사님 로그인";
+
+    var settings = state.adminData && state.adminData.settings ? state.adminData.settings : null;
+    var shop = (settings && settings.shop_name) || "필라테스 샵";
+    var instructor = (settings && settings.instructor_name) || "샛별강사";
+    var brandH1 = document.querySelector(".brand h1");
+    var brandP = document.querySelector(".brand p");
+    if (brandH1) brandH1.textContent = shop;
+    if (brandP) brandP.textContent = "1:1 개인레슨 전용 · " + instructor;
+
+    if (!isAdmin) {
+      $("memberMonthlySummary").classList.remove("hidden");
+      $("memberScheduleLayout").classList.add("hidden");
+      $("tabSchedule").classList.toggle("active", true);
+      $("tabBookings").classList.remove("active");
+    }
+  }
+
+  function renderAll() {
+    var hasAdmin = !!(state.adminPin && state.adminData);
+    var hasMember = !!(state.memberSession && state.memberPortal);
+    if (!hasAdmin && !hasMember) {
+      showAuthOverlay("member");
+      return;
+    }
+    if (state.mode === "admin" && !hasAdmin) {
+      if (hasMember) state.mode = "member";
+      else { showAuthOverlay("admin"); return; }
+    }
+    if (state.mode === "member" && !hasMember) {
+      if (hasAdmin) state.mode = "admin";
+      else { showAuthOverlay("member"); return; }
+    }
+    syncLayout();
+    if (state.mode === "admin") renderAdminView();
+    else renderMemberView();
+  }
+
+  function renderMemberView() {
+    renderMemberSessionBar();
+    renderMemberHeaderStats();
+    renderMemberMonthlySummary();
+    syncLayout();
+  }
+
+  function renderMemberSessionBar() {
+    var box = $("memberSessionBar");
+    if (!box) return;
+    var name = (state.memberPortal && state.memberPortal.member && state.memberPortal.member.name) || "";
+    var initial = name ? name.slice(0, 1) : "회";
+    box.innerHTML =
+      '<div class="msb-left">' +
+        '<span class="msb-avatar">' + escapeHtml(initial) + '</span>' +
+        '<span><strong>' + escapeHtml(name) + ' 회원님</strong><span class="msb-sub">내 예약·수강권 확인</span></span>' +
+      '</div>' +
+      '<button type="button" class="msb-logout" id="memberLogoutBtn">로그아웃 / 다른 회원</button>';
+    var btn = $("memberLogoutBtn");
+    if (btn) btn.addEventListener("click", memberLogout);
+  }
+
+  function renderMemberHeaderStats() {
+    if (!state.memberPortal) return;
+    var name = state.memberPortal.member.name;
+    var entries = getMemberEntries();
+    var upcomingCount = entries.filter(function (e) { return e.status === "scheduled"; }).length;
+    var passes = getMemberPortalPasses();
+    var previewTabsEl = $("previewPassTabs");
+    var memberTabsEl = $("memberPassTabs");
+    if (previewTabsEl) {
+      previewTabsEl.classList.add("hidden");
+      previewTabsEl.innerHTML = "";
+    }
+
+    if (passes.length > 0) {
+      var visiblePasses = passes.filter(function (p) { return !p.isDone; });
+      var displayPasses = visiblePasses.length > 0 ? visiblePasses : [passes[passes.length - 1]];
+      var active = displayPasses.find(function (p) { return p.id === state.activePassId; });
+      if (!active) {
+        active = displayPasses[0];
+        state.activePassId = active.id;
+      }
+      var isCurrent = visiblePasses.length > 0 && active.id === visiblePasses[0].id;
+      var stateSuffix = active.isDone ? " (완료)" : (visiblePasses.length >= 2 ? (isCurrent ? " · 진행 중" : " · 대기") : "");
+      $("passTitle").textContent = name + " 회원님 · 1:1 개인레슨 " + active.cap + "회권" + stateSuffix;
+      $("remainingCount").textContent = active.remaining + "회";
+      $("upcomingBadge").textContent = active.isDone
+        ? ("완료 · " + active.cap + "/" + active.cap)
+        : (active.used > 0 ? ("사용 " + active.used + " · 예정 " + upcomingCount) : ("예정 " + upcomingCount + "건"));
+
+      if (memberTabsEl) {
+        if (visiblePasses.length >= 2) {
+          memberTabsEl.classList.remove("hidden");
+          memberTabsEl.innerHTML = "";
+          visiblePasses.forEach(function (p, i) {
+            var tb = document.createElement("button");
+            tb.type = "button";
+            tb.className = "pass-tab" + (p.id === active.id ? " active" : "");
+            tb.textContent = (i === 0 ? "진행 · " : "대기 · ") + p.cap + "회";
+            tb.addEventListener("click", function () {
+              state.activePassId = p.id;
+              renderMemberHeaderStats();
+            });
+            memberTabsEl.appendChild(tb);
+          });
+        } else {
+          memberTabsEl.classList.add("hidden");
+          memberTabsEl.innerHTML = "";
+        }
+      }
+    } else {
+      $("passTitle").textContent = name + " 회원님 · 등록된 수강권 없음";
+      $("remainingCount").textContent = "0회";
+      $("upcomingBadge").textContent = "예정 " + upcomingCount + "건";
+      if (memberTabsEl) {
+        memberTabsEl.classList.add("hidden");
+        memberTabsEl.innerHTML = "";
+      }
+    }
+
+    var badge = $("tabBadge");
+    if (badge) {
+      if (upcomingCount > 0) {
+        badge.textContent = String(upcomingCount);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+  }
+
+  function renderMemberMonthlySummary() {
+    var box = $("memberMonthlySummary");
+    if (!box) return;
+    var entries = getMemberEntries();
+    var months = getEntryMonths(entries, true);
+    if (months.indexOf(state.viewMonth) === -1) state.viewMonth = chooseViewMonth(entries);
+    var inMonth = entries.filter(function (e) { return e.slot.date.indexOf(state.viewMonth) === 0; });
 
     var tabsHtml = '<div class="month-tabs">' + months.map(function (ym) {
-      var cnt = allForMember.filter(function (e) { return e.slot.date.indexOf(ym) === 0; }).length;
-      return '<button type="button" class="month-tab' + (state.viewMonth === ym ? ' active' : '') + '" data-ym="' + ym + '">' + monthLabels[ym] + (cnt > 0 ? ' (' + cnt + ')' : '') + '</button>';
+      var cnt = entries.filter(function (e) { return e.slot.date.indexOf(ym) === 0; }).length;
+      return '<button type="button" class="month-tab' + (state.viewMonth === ym ? ' active' : '') + '" data-ym="' + escapeHtml(ym) + '">' + monthLabel(ym) + (cnt > 0 ? ' (' + cnt + ')' : '') + '</button>';
     }).join("") + '</div>';
 
     var listHtml = "";
     if (inMonth.length === 0) {
-      listHtml = '<div class="empty">' + monthLabels[state.viewMonth] + '에 잡힌 예약이 없어요.</div>';
+      listHtml = '<div class="empty">' + monthLabel(state.viewMonth) + '에 잡힌 예약이 없어요.' + (entries.length === 0 ? '<br>샛별강사가 예약을 등록하면 여기에 바로 표시돼요.' : '') + '</div>';
     } else {
       listHtml = inMonth.map(function (entry) {
         var dObj = getDateObj(entry.slot.date);
         var sm = statusMeta(entry.status);
         return '<div class="booking-item">' +
-          '<div><div class="b-title">' + dObj.label + ' · ' + entry.slot.time + '</div>' +
+          '<div><div class="b-title">' + dObj.label + ' · ' + escapeHtml(entry.slot.time) + '</div>' +
           '<div class="b-sub">1:1 개인레슨 · 샛별강사' + (entry.memo ? ' · ' + escapeHtml(entry.memo) : '') + '</div></div>' +
           '<span class="status-badge ' + sm.badge + '" style="min-height:28px;padding:0 10px;font-size:11px">' + sm.label + '</span></div>';
       }).join("");
@@ -2298,11 +2683,11 @@
     box.innerHTML =
       tabsHtml +
       '<div class="mini-cal-card">' +
-        '<div class="mini-cal-head"><h3>' + escapeHtml(state.activeMember) + '님 · ' + monthLabels[state.viewMonth] + ' 예약 달력</h3><span class="mg-count">' + inMonth.length + '건</span></div>' +
+        '<div class="mini-cal-head"><h3>' + escapeHtml(state.memberPortal.member.name) + '님 · ' + monthFullLabel(state.viewMonth) + ' 예약 달력</h3><span class="mg-count">' + inMonth.length + '건</span></div>' +
         buildMonthCalendarHtml(state.viewMonth, inMonth) +
       '</div>' +
       '<div class="panel">' +
-        '<h3>' + monthLabels[state.viewMonth] + ' 예약된 날짜 한눈에 보기</h3>' +
+        '<h3>' + monthLabel(state.viewMonth) + ' 예약된 날짜 한눈에 보기</h3>' +
         listHtml +
       '</div>';
 
@@ -2314,51 +2699,180 @@
     });
   }
 
-  function renderAdminMemberMonthlySheet(memberName) {
-    var allForMember = getAllBooked().filter(function (e) { return e.member === memberName; });
-    var months = ["2026-12", "2027-01", "2027-02"];
-    var monthLabels = { "2026-12": "12월", "2027-01": "1월", "2027-02": "2월" };
-    var activeYm = "2027-01";
+  function renderAdminView() {
+    if (!state.adminData) return;
+    $("adminTabDate").classList.toggle("active", state.adminTab === "date");
+    $("adminTabMember").classList.toggle("active", state.adminTab === "member");
+    $("adminTabRoster").classList.toggle("active", state.adminTab === "roster");
+    $("adminTabSales").classList.toggle("active", state.adminTab === "sales");
+    $("adminDateSection").classList.toggle("hidden", state.adminTab !== "date");
+    $("adminMemberSection").classList.toggle("hidden", state.adminTab !== "member");
+    $("adminRosterSection").classList.toggle("hidden", state.adminTab !== "roster");
+    $("adminSalesSection").classList.toggle("hidden", state.adminTab !== "sales");
+
+    if (state.adminTab === "member") { renderAdminMemberGroups(); return; }
+    if (state.adminTab === "roster") { renderAdminRoster(); return; }
+    if (state.adminTab === "sales") { renderSalesView(); return; }
+    renderAdminDateTab();
+  }
+
+  function renderAdminDateStrip() {
+    var box = $("adminDateStrip");
+    if (!box) return;
+    box.innerHTML = "";
+    DATES.forEach(function (d) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "date-chip" + (d.id === state.date ? " active" : "") + (hasAdminBookingOnDate(d.id) ? " has-booking" : "");
+      btn.innerHTML = '<span class="dow">' + d.dow + '</span><span class="day">' + d.day + '</span><span class="dot"></span>';
+      btn.addEventListener("click", function () {
+        state.date = d.id;
+        renderAll();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderAdminDateTab() {
+    renderAdminDateStrip();
+    var daySlots = getDaySlotsAdmin(state.date);
+    var bookedCount = 0;
+    daySlots.forEach(function (s) { if (getSlotDataAdmin(s).member) bookedCount++; });
+    $("adminKpis").innerHTML =
+      '<div class="kpi"><div class="k-label">이날 예약</div><div class="k-val">' + bookedCount + '건</div></div>' +
+      '<div class="kpi"><div class="k-label">빈 시간</div><div class="k-val">' + Math.max(0, daySlots.length - bookedCount) + '개</div></div>' +
+      '<div class="kpi"><div class="k-label">전체 예약</div><div class="k-val">' + (state.adminData ? state.adminData.bookings.length : 0) + '건</div></div>';
+    $("adminDateLabel").textContent = getDateObj(state.date).label + " 예약";
+
+    var box = $("adminClassList");
+    box.innerHTML = "";
+    daySlots.forEach(function (slot) {
+      var d = getSlotDataAdmin(slot);
+      var isBooked = !!d.member;
+      var sm = statusMeta(d.status);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "class-card" + (isBooked ? " is-booked" : "");
+      btn.innerHTML =
+        '<div class="time-col"><div class="start">' + escapeHtml(slot.time) + '</div><div class="dur">' + escapeHtml(slot.dur || "50분") + '</div></div>' +
+        '<div class="info-col">' +
+          '<div class="class-title">' + (isBooked ? escapeHtml(d.member) + ' 회원님' : '빈 시간 (예약 가능)') + '</div>' +
+          '<div class="class-meta">' + (isBooked ? (d.memo ? escapeHtml(d.memo) : '1:1 개인레슨') + (slot.custom ? ' · 30분 추가' : '') + ' · 프라이빗룸' : '탭해서 회원 예약 등록') + '</div>' +
+        '</div>' +
+        '<span class="status-badge ' + (isBooked ? sm.badge : 'status-add') + '">' + (isBooked ? (d.status === "scheduled" ? "예정" : sm.label) : '+ 등록') + '</span>';
+      btn.addEventListener("click", function () { openAdminSheet(slot); });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderAdminMemberGroups() {
+    var all = getAdminEntries();
+    var groups = {};
+    all.forEach(function (entry) {
+      if (!groups[entry.memberId]) groups[entry.memberId] = [];
+      groups[entry.memberId].push(entry);
+    });
+    var ids = Object.keys(groups).sort(function (a, b) {
+      return getMemberName(a) < getMemberName(b) ? -1 : (getMemberName(a) > getMemberName(b) ? 1 : 0);
+    });
+
+    $("adminMemberKpis").innerHTML =
+      '<div class="kpi"><div class="k-label">예약 회원</div><div class="k-val">' + ids.length + '명</div></div>' +
+      '<div class="kpi"><div class="k-label">총 예약</div><div class="k-val">' + all.length + '건</div></div>' +
+      '<div class="kpi"><div class="k-label">평균 횟수</div><div class="k-val">' + (ids.length ? (all.length / ids.length).toFixed(1) : "0") + '회</div></div>';
+
+    var box = $("adminMemberGroups");
+    box.innerHTML = "";
+    if (ids.length === 0) {
+      box.innerHTML = '<div class="panel empty">등록된 회원 예약이 아직 없어요.<br>날짜별 화면에서 첫 예약을 등록해 보세요!</div>';
+      return;
+    }
+
+    ids.forEach(function (memberId) {
+      var list = groups[memberId];
+      var name = getMemberName(memberId);
+      var pCnt = list.filter(function (e) { return e.status === "present"; }).length;
+      var nCnt = list.filter(function (e) { return e.status === "noshow"; }).length;
+      var statParts = [];
+      if (pCnt > 0) statParts.push("출석 " + pCnt);
+      if (nCnt > 0) statParts.push("노쇼 " + nCnt);
+      statParts.push("총 " + list.length + "건");
+
+      var card = document.createElement("div");
+      card.className = "member-group-card mg-card-clickable";
+      var head = document.createElement("div");
+      head.className = "mg-head";
+      head.innerHTML = '<div class="mg-name">' + escapeHtml(name) + ' 회원님</div><span class="mg-count">' + statParts.join(" · ") + '</span>';
+      card.appendChild(head);
+
+      var wrap = document.createElement("div");
+      wrap.className = "date-chips-wrap";
+      list.forEach(function (entry) {
+        var dObj = getDateObj(entry.slot.date);
+        var sm = statusMeta(entry.status);
+        var tag = entry.status === "present" ? " · 출석" : (entry.status === "noshow" ? " · 노쇼" : "");
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "mg-chip " + sm.chip;
+        chip.textContent = dObj.shortLabel + " " + entry.slot.time + tag;
+        chip.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          openAdminSheet(entry.slot);
+        });
+        wrap.appendChild(chip);
+      });
+      card.appendChild(wrap);
+      card.addEventListener("click", function () { renderAdminMemberMonthlySheet(memberId); });
+      box.appendChild(card);
+    });
+  }
+
+  function renderAdminMemberMonthlySheet(memberId) {
+    var allForMember = getAdminEntries().filter(function (e) { return e.memberId === memberId; });
+    var name = getMemberName(memberId);
+    var months = getEntryMonths(allForMember, true);
+    var activeYm = chooseViewMonth(allForMember);
 
     function draw() {
+      if (months.indexOf(activeYm) === -1) activeYm = months[0] || TODAY_ID.slice(0, 7);
       var inMonth = allForMember.filter(function (e) { return e.slot.date.indexOf(activeYm) === 0; });
-      document.getElementById("sheetTitle").textContent = memberName + "님 예약 한눈에 보기";
-      document.getElementById("sheetSub").textContent = "전체 " + allForMember.length + "건 · " + monthLabels[activeYm] + " " + inMonth.length + "건";
+      $("sheetTitle").textContent = name + "님 예약 한눈에 보기";
+      $("sheetSub").textContent = "전체 " + allForMember.length + "건 · " + monthLabel(activeYm) + " " + inMonth.length + "건";
 
       var tabsHtml = '<div class="month-tabs">' + months.map(function (ym) {
         var cnt = allForMember.filter(function (e) { return e.slot.date.indexOf(ym) === 0; }).length;
-        return '<button type="button" class="month-tab' + (activeYm === ym ? ' active' : '') + '" data-ym="' + ym + '">' + monthLabels[ym] + (cnt > 0 ? ' (' + cnt + ')' : '') + '</button>';
+        return '<button type="button" class="month-tab' + (activeYm === ym ? ' active' : '') + '" data-ym="' + escapeHtml(ym) + '">' + monthLabel(ym) + (cnt > 0 ? ' (' + cnt + ')' : '') + '</button>';
       }).join("") + '</div>';
 
       var chipsHtml = inMonth.length === 0
-        ? '<div class="empty">' + monthLabels[activeYm] + ' 예약이 없어요.</div>'
+        ? '<div class="empty">' + monthLabel(activeYm) + ' 예약이 없어요.</div>'
         : '<div class="date-chips-wrap" style="margin-top:12px">' + inMonth.map(function (e) {
             var sm = statusMeta(e.status);
             var tag = e.status === "present" ? " · 출석" : (e.status === "noshow" ? " · 노쇼" : "");
-            return '<button type="button" class="mg-chip ' + sm.chip + '" data-sid="' + e.slot.id + '">' + getDateObj(e.slot.date).shortLabel + ' ' + e.slot.time + tag + '</button>';
+            return '<button type="button" class="mg-chip ' + sm.chip + '" data-bid="' + escapeHtml(e.bookingId) + '">' + getDateObj(e.slot.date).shortLabel + ' ' + escapeHtml(e.slot.time) + tag + '</button>';
           }).join("") + '</div>';
 
-      document.getElementById("sheetBody").innerHTML =
+      $("sheetBody").innerHTML =
         tabsHtml +
         '<div class="mini-cal-card" style="margin-bottom:0">' + buildMonthCalendarHtml(activeYm, inMonth) + '</div>' +
         chipsHtml;
 
-      document.getElementById("sheetBody").querySelectorAll(".month-tab").forEach(function (btn) {
+      $("sheetBody").querySelectorAll(".month-tab").forEach(function (btn) {
         btn.addEventListener("click", function () {
           activeYm = btn.getAttribute("data-ym");
           draw();
         });
       });
-      document.getElementById("sheetBody").querySelectorAll(".mg-chip").forEach(function (btn) {
+      $("sheetBody").querySelectorAll(".mg-chip").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var sid = btn.getAttribute("data-sid");
-          var match = allForMember.find(function (e) { return e.slot.id === sid; });
+          var bid = btn.getAttribute("data-bid");
+          var match = allForMember.find(function (e) { return e.bookingId === bid; });
           if (match) openAdminSheet(match.slot);
         });
       });
     }
 
-    var actions = document.getElementById("sheetActions");
+    var actions = $("sheetActions");
     actions.className = "sheet-actions single";
     actions.innerHTML = "";
     var closeBtn = document.createElement("button");
@@ -2369,19 +2883,41 @@
     actions.appendChild(closeBtn);
 
     draw();
-    document.getElementById("sheetBackdrop").classList.add("open");
+    $("sheetBackdrop").classList.add("open");
+  }
+
+  function getAdminPassViewList() {
+    if (!state.adminData) return [];
+    return state.adminData.passes.map(function (p) {
+      return {
+        id: p.id,
+        member_id: p.member_id,
+        member: getMemberName(p.member_id),
+        pass: String(p.total_sessions),
+        total_sessions: p.total_sessions,
+        amount: p.amount,
+        method: p.method,
+        date: p.paid_at,
+        paid_at: p.paid_at,
+        memo: p.memo,
+        photo: p.photo
+      };
+    });
   }
 
   function renderSalesView() {
-    var allPays = getPayments();
-    var months = [
-      { id: "all", lbl: "전체" },
-      { id: "2026-12", lbl: "12월" },
-      { id: "2027-01", lbl: "1월" },
-      { id: "2027-02", lbl: "2월" }
-    ];
+    var allPays = getAdminPassViewList();
+    var monthSet = {};
+    allPays.forEach(function (p) {
+      if (p.date) monthSet[p.date.slice(0, 7)] = true;
+    });
+    var months = [{ id: "all", lbl: "전체" }];
+    Object.keys(monthSet).sort().forEach(function (ym) {
+      months.push({ id: ym, lbl: monthLabel(ym) });
+    });
+    if (!months.some(function (m) { return m.id === state.salesMonth; })) state.salesMonth = "all";
 
-    var tabBox = document.getElementById("salesMonthTabs");
+    var tabBox = $("salesMonthTabs");
     tabBox.innerHTML = "";
     months.forEach(function (m) {
       var btn = document.createElement("button");
@@ -2403,7 +2939,6 @@
     var byPass = { "10": 0, "20": 0, "30": 0 };
     var countPass = { "10": 0, "20": 0, "30": 0 };
     var cardAmt = 0;
-
     filtered.forEach(function (p) {
       var amt = parseInt(p.amount, 10) || 0;
       totalAmt += amt;
@@ -2414,19 +2949,17 @@
       if (p.method === "카드") cardAmt += amt;
     });
 
-    document.getElementById("salesTabList").classList.toggle("active", state.salesTab === "list");
-    document.getElementById("salesTabMember").classList.toggle("active", state.salesTab === "member");
-    document.getElementById("salesListPane").classList.toggle("hidden", state.salesTab !== "list");
-    document.getElementById("salesMemberPane").classList.toggle("hidden", state.salesTab !== "member");
+    $("salesTabList").classList.toggle("active", state.salesTab === "list");
+    $("salesTabMember").classList.toggle("active", state.salesTab === "member");
+    $("salesListPane").classList.toggle("hidden", state.salesTab !== "list");
+    $("salesMemberPane").classList.toggle("hidden", state.salesTab !== "member");
 
-    var kpiEl = document.getElementById("salesKpis");
-    kpiEl.innerHTML =
+    $("salesKpis").innerHTML =
       '<div class="kpi"><div class="k-label">총 매출</div><div class="k-val" style="font-size:17px">' + Math.round(totalAmt / 10000).toLocaleString("ko-KR") + '만원</div></div>' +
       '<div class="kpi"><div class="k-label">결제 건수</div><div class="k-val">' + filtered.length + '건</div></div>' +
       '<div class="kpi"><div class="k-label">카드 비중</div><div class="k-val">' + (totalAmt > 0 ? Math.round((cardAmt / totalAmt) * 100) : 0) + '%</div></div>';
 
-    var barBox = document.getElementById("salesPassBars");
-    barBox.innerHTML = ["10", "20", "30"].map(function (k) {
+    $("salesPassBars").innerHTML = ["10", "20", "30"].map(function (k) {
       var pct = totalAmt > 0 ? Math.round((byPass[k] / totalAmt) * 100) : 0;
       return '<div class="sb-row">' +
         '<div class="sb-top"><strong>' + k + '회권 (' + countPass[k] + '건)</strong><span>' + formatWon(byPass[k]) + ' · ' + pct + '%</span></div>' +
@@ -2434,10 +2967,10 @@
       '</div>';
     }).join("");
 
-    var listBox = document.getElementById("salesList");
+    var listBox = $("salesList");
     listBox.innerHTML = "";
     if (filtered.length === 0) {
-      listBox.innerHTML = '<div class="panel empty">이 기간에 등록된 결제 내역이 없어요.</div>';
+      listBox.innerHTML = '<div class="panel empty">이 기간에 등록된 결제 내역이 없어요.<br>결제 등록 버튼으로 첫 결제를 기록해 보세요!</div>';
     } else {
       filtered.forEach(function (p) {
         var btn = document.createElement("button");
@@ -2445,8 +2978,8 @@
         btn.className = "pay-row";
         btn.innerHTML =
           '<div>' +
-            '<div class="class-title">' + escapeHtml(p.member) + ' 회원님 · ' + p.pass + '회권<span class="pay-method">' + escapeHtml(p.method) + '</span>' + (p.photo ? '<span class="pay-method" style="background:#FFF0F5;color:#EA648C;margin-left:4px;">📷 사진</span>' : '') + '</div>' +
-            '<div class="class-meta">' + p.date + (p.memo ? ' · ' + escapeHtml(p.memo) : '') + '</div>' +
+            '<div class="class-title">' + escapeHtml(p.member) + ' 회원님 · ' + p.total_sessions + '회권<span class="pay-method">' + escapeHtml(p.method) + '</span>' + (p.photo ? '<span class="pay-method" style="background:#FFF0F5;color:#EA648C;margin-left:4px;">📷 사진</span>' : '') + '</div>' +
+            '<div class="class-meta">' + escapeHtml(p.date) + (p.memo ? ' · ' + escapeHtml(p.memo) : '') + '</div>' +
           '</div>' +
           '<div class="pay-amt">' + formatWon(p.amount) + '</div>';
         btn.addEventListener("click", function () { openPaymentSheet(p); });
@@ -2454,18 +2987,17 @@
       });
     }
 
-    // Member-grouped revenue view
     var mGroups = {};
     filtered.forEach(function (p) {
-      if (!mGroups[p.member]) mGroups[p.member] = { member: p.member, total: 0, items: [] };
-      mGroups[p.member].total += (parseInt(p.amount, 10) || 0);
-      mGroups[p.member].items.push(p);
+      if (!mGroups[p.member_id]) mGroups[p.member_id] = { memberId: p.member_id, member: p.member, total: 0, items: [] };
+      mGroups[p.member_id].total += (parseInt(p.amount, 10) || 0);
+      mGroups[p.member_id].items.push(p);
     });
     var sortedMembers = Object.keys(mGroups).map(function (k) { return mGroups[k]; }).sort(function (a, b) {
       return b.total - a.total;
     });
 
-    var mBox = document.getElementById("salesMemberGroups");
+    var mBox = $("salesMemberGroups");
     mBox.innerHTML = "";
     if (sortedMembers.length === 0) {
       mBox.innerHTML = '<div class="panel empty">이 기간에 등록된 회원별 매출이 없어요.</div>';
@@ -2490,7 +3022,7 @@
         var chip = document.createElement("button");
         chip.type = "button";
         chip.className = "mg-chip";
-        chip.textContent = p.date.slice(5).replace("-", "/") + " · " + p.pass + "회 · " + Math.round((parseInt(p.amount, 10) || 0) / 10000) + "만 (" + p.method + ")";
+        chip.textContent = p.date.slice(5).replace("-", "/") + " · " + p.total_sessions + "회 · " + Math.round((parseInt(p.amount, 10) || 0) / 10000) + "만 (" + p.method + ")";
         chip.addEventListener("click", function () { openPaymentSheet(p); });
         wrap.appendChild(chip);
       });
@@ -2499,248 +3031,84 @@
     });
   }
 
-  function openPaymentSheet(existing) {
-    var isEdit = !!existing;
-    var cur = existing || {
-      id: "pay_" + Date.now(),
-      date: state.date,
-      member: "",
-      pass: "10",
-      amount: DEFAULT_PAY_PRICES["10"],
-      method: "카드",
-      memo: ""
-    };
+  function memberOptionsHtml(selectedId) {
+    var members = sortMembers(state.adminData ? state.adminData.members : []);
+    var effective = selectedId;
+    if (!effective && members.length === 0) effective = "__new__";
+    var opts = '<option value="">회원 선택</option>';
+    members.forEach(function (m) {
+      opts += '<option value="' + escapeHtml(m.id) + '"' + (m.id === effective ? ' selected' : '') + '>' + escapeHtml(m.name) + ' (뒷 ' + escapeHtml(m.phone_last4) + ')</option>';
+    });
+    opts += '<option value="__new__"' + (effective === "__new__" ? ' selected' : '') + '>+ 새 회원 등록</option>';
+    return opts;
+  }
 
-    document.getElementById("sheetTitle").textContent = isEdit ? "결제 내역 수정 · 삭제" : "새 결제 등록";
-    document.getElementById("sheetSub").textContent = "수강권 결제 금액과 결제 수단을 기록해 매출을 관리해요.";
-    document.getElementById("sheetBody").innerHTML =
-      '<div class="field"><label for="payMember">회원 이름</label><input id="payMember" type="text" placeholder="예: 김다은" value="' + escapeHtml(cur.member) + '"></div>' +
-      '<div class="detail-grid">' +
-        '<div class="field" style="margin:0"><label for="payPass">수강권</label><select id="payPass">' +
-          '<option value="10"' + (cur.pass === "10" ? " selected" : "") + '>10회권</option>' +
-          '<option value="20"' + (cur.pass === "20" ? " selected" : "") + '>20회권</option>' +
-          '<option value="30"' + (cur.pass === "30" ? " selected" : "") + '>30회권</option>' +
-        '</select></div>' +
-        '<div class="field" style="margin:0"><label for="payMethod">결제 수단</label><select id="payMethod">' +
-          '<option value="카드"' + (cur.method === "카드" ? " selected" : "") + '>카드</option>' +
-          '<option value="계좌이체"' + (cur.method === "계좌이체" ? " selected" : "") + '>계좌이체</option>' +
-          '<option value="현금"' + (cur.method === "현금" ? " selected" : "") + '>현금</option>' +
-        '</select></div>' +
-      '</div>' +
-      '<div class="detail-grid">' +
-        '<div class="field" style="margin:0;min-width:0;"><label for="payAmount">결제 금액 (원)</label><input id="payAmount" type="number" inputmode="numeric" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;" value="' + (parseInt(cur.amount, 10) || 0) + '"></div>' +
-        '<div class="field" style="margin:0;min-width:0;"><label for="payDate">결제일</label><input id="payDate" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;" value="' + escapeHtml(cur.date) + '"></div>' +
-      '</div>' +
-      '<div class="field"><label for="payMemo">메모 (선택)</label><input id="payMemo" type="text" placeholder="예: 재등록 할인 적용" value="' + escapeHtml(cur.memo || "") + '"></div>' +
-      '<div class="field"><label for="payPhoto">사진 첨부 (영수증·이체 확인 등, 선택)</label>' +
-        '<input id="payPhoto" type="file" accept="image/*" style="width:100%;font-size:13px;padding:8px 0;">' +
-        '<div id="payPhotoPreviewWrap" style="margin-top:8px;' + (cur.photo ? '' : 'display:none;') + '">' +
-          '<img id="payPhotoPreview" src="' + (cur.photo || '') + '" alt="첨부 사진" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid #F2D7E2;background:#FFF9FB;">' +
-          '<button id="payPhotoRemove" type="button" style="margin-top:6px;padding:6px 12px;border-radius:10px;border:1px solid #F2D7E2;background:#fff;color:#D6456B;font-size:12px;font-weight:600;cursor:pointer;">사진 삭제</button>' +
+  function memberPickerHtml(prefix, selectedId) {
+    return '<div class="field"><label for="' + prefix + 'MemberSelect">회원</label>' +
+      '<select id="' + prefix + 'MemberSelect">' + memberOptionsHtml(selectedId) + '</select></div>' +
+      '<div class="new-member-fields' + (selectedId === "__new__" || (state.adminData && state.adminData.members.length === 0) ? '' : ' hidden') + '" id="' + prefix + 'NewMemberFields">' +
+        '<div class="detail-grid">' +
+          '<div class="field" style="margin:0"><label for="' + prefix + 'NewName">새 회원 이름</label><input id="' + prefix + 'NewName" type="text" placeholder="새 회원 이름을 입력해 주세요"></div>' +
+          '<div class="field" style="margin:0"><label for="' + prefix + 'NewPhone">휴대폰 뒷 4자리</label><input id="' + prefix + 'NewPhone" type="tel" inputmode="numeric" maxlength="4" placeholder="예: 1234"></div>' +
         '</div>' +
+        '<div class="sheet-hint" style="margin-top:6px;">새 회원은 저장할 때 회원등록에 자동으로 추가돼요.</div>' +
       '</div>';
+  }
 
-    var currentPhoto = cur.photo || "";
-    var photoInput = document.getElementById("payPhoto");
-    var previewWrap = document.getElementById("payPhotoPreviewWrap");
-    var previewImg = document.getElementById("payPhotoPreview");
-    var removeBtn = document.getElementById("payPhotoRemove");
-
-    removeBtn.addEventListener("click", function () {
-      currentPhoto = "";
-      photoInput.value = "";
-      previewImg.src = "";
-      previewWrap.style.display = "none";
-    });
-
-    photoInput.addEventListener("change", function () {
-      var file = photoInput.files && photoInput.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        var img = new Image();
-        img.onload = function () {
-          var maxW = 900;
-          var w = img.width;
-          var h = img.height;
-          if (w > maxW) {
-            h = Math.round((h * maxW) / w);
-            w = maxW;
-          }
-          var canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          currentPhoto = canvas.toDataURL("image/jpeg", 0.72);
-          previewImg.src = currentPhoto;
-          previewWrap.style.display = "block";
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    var passSel = document.getElementById("payPass");
-    passSel.addEventListener("change", function () {
-      if (!isEdit) {
-        document.getElementById("payAmount").value = DEFAULT_PAY_PRICES[passSel.value] || 0;
-      }
-    });
-
-    var actions = document.getElementById("sheetActions");
-    actions.className = "sheet-actions";
-    actions.innerHTML = "";
-
-    var leftBtn = document.createElement("button");
-    leftBtn.type = "button";
-    if (isEdit) {
-      leftBtn.className = "btn-warn";
-      leftBtn.textContent = "삭제";
-      leftBtn.addEventListener("click", function () {
-        deletePayment(cur.id);
-        closeSheet();
-        showToast("결제 내역이 삭제됐어요");
-        renderSalesView();
-      });
-    } else {
-      leftBtn.className = "btn-secondary";
-      leftBtn.textContent = "닫기";
-      leftBtn.addEventListener("click", closeSheet);
+  function bindMemberPicker(prefix) {
+    var sel = $(prefix + "MemberSelect");
+    var fields = $(prefix + "NewMemberFields");
+    if (!sel || !fields) return;
+    function sync() {
+      fields.classList.toggle("hidden", sel.value !== "__new__");
     }
-
-    var saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.className = "btn-primary";
-    saveBtn.textContent = isEdit ? "수정 저장" : "결제 등록하기";
-    saveBtn.addEventListener("click", function () {
-      var name = document.getElementById("payMember").value.trim();
-      var amt = parseInt(document.getElementById("payAmount").value, 10) || 0;
-      if (!name) {
-        showToast("회원 이름을 입력해 주세요");
-        return;
-      }
-      if (amt <= 0) {
-        showToast("결제 금액을 입력해 주세요");
-        return;
-      }
-      savePayment({
-        id: cur.id,
-        date: document.getElementById("payDate").value || state.date,
-        member: name,
-        pass: document.getElementById("payPass").value,
-        amount: amt,
-        method: document.getElementById("payMethod").value,
-        memo: document.getElementById("payMemo").value.trim(),
-        photo: currentPhoto
-      });
-      closeSheet();
-      showToast(name + " 회원님 결제가 저장됐어요!");
-      renderSalesView();
-    });
-
-    actions.appendChild(leftBtn);
-    actions.appendChild(saveBtn);
-    document.getElementById("sheetBackdrop").classList.add("open");
+    sel.addEventListener("change", sync);
+    sync();
   }
 
-  function renderAdminMemberGroups() {
-    var all = getAllBooked();
-    var groups = {};
-    all.forEach(function (entry) {
-      if (!groups[entry.member]) groups[entry.member] = [];
-      groups[entry.member].push(entry);
-    });
-
-    var names = Object.keys(groups).sort();
-    document.getElementById("adminMemberKpis").innerHTML =
-      '<div class="kpi"><div class="k-label">예약 회원</div><div class="k-val">' + names.length + '명</div></div>' +
-      '<div class="kpi"><div class="k-label">총 예약</div><div class="k-val">' + all.length + '건</div></div>' +
-      '<div class="kpi"><div class="k-label">평균 횟수</div><div class="k-val">' + (names.length ? (all.length / names.length).toFixed(1) : "0") + '회</div></div>';
-
-    var box = document.getElementById("adminMemberGroups");
-    box.innerHTML = "";
-    if (names.length === 0) {
-      box.innerHTML = '<div class="panel empty">등록된 회원 예약이 아직 없어요.</div>';
-      return;
+  async function resolveMemberPicker(prefix, pin) {
+    var sel = $(prefix + "MemberSelect");
+    if (!sel) throw new Error("회원 선택 항목을 찾을 수 없어요.");
+    var val = sel.value;
+    if (!val) throw new Error("회원을 선택해 주세요.");
+    if (val !== "__new__") {
+      var found = getMemberById(val);
+      if (!found) throw new Error("선택한 회원을 찾을 수 없어요. 새로고침 후 다시 시도해 주세요.");
+      return found;
     }
-
-    names.forEach(function (name) {
-      var list = groups[name];
-      var pCnt = list.filter(function (e) { return e.status === "present"; }).length;
-      var nCnt = list.filter(function (e) { return e.status === "noshow"; }).length;
-      var statParts = [];
-      if (pCnt > 0) statParts.push("출석 " + pCnt);
-      if (nCnt > 0) statParts.push("노쇼 " + nCnt);
-      statParts.push("총 " + list.length + "건");
-
-      var card = document.createElement("div");
-      card.className = "member-group-card mg-card-clickable";
-
-      var head = document.createElement("div");
-      head.className = "mg-head";
-      head.innerHTML = '<div class="mg-name">' + escapeHtml(name) + ' 회원님</div><span class="mg-count">' + statParts.join(" · ") + '</span>';
-      card.appendChild(head);
-
-      var wrap = document.createElement("div");
-      wrap.className = "date-chips-wrap";
-      list.forEach(function (entry) {
-        var dObj = getDateObj(entry.slot.date);
-        var sm = statusMeta(entry.status);
-        var tag = entry.status === "present" ? " · 출석" : (entry.status === "noshow" ? " · 노쇼" : "");
-        var chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "mg-chip " + sm.chip;
-        chip.textContent = dObj.shortLabel + " " + entry.slot.time + tag;
-        chip.addEventListener("click", function (ev) {
-          ev.stopPropagation();
-          openAdminSheet(entry.slot);
-        });
-        wrap.appendChild(chip);
-      });
-      card.appendChild(wrap);
-      card.addEventListener("click", function () { renderAdminMemberMonthlySheet(name); });
-      box.appendChild(card);
-    });
-  }
-
-  function escapeHtml(str) {
-    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-
-  function openMemberDetail(slot) {
-    var d = getSlotData(slot);
-    var dObj = getDateObj(slot.date);
-    document.getElementById("sheetTitle").textContent = "예약 확정 안내";
-    document.getElementById("sheetSub").textContent = dObj.label + " · " + slot.time + " (" + slot.dur + ")";
-    document.getElementById("sheetBody").innerHTML =
-      '<div class="detail-grid">' +
-        '<div class="detail-cell"><div class="d-lbl">강사</div><div class="d-val">샛별강사</div></div>' +
-        '<div class="detail-cell"><div class="d-lbl">수업 형태</div><div class="d-val">1:1 개인레슨</div></div>' +
-        '<div class="detail-cell"><div class="d-lbl">수업 내용</div><div class="d-val">' + escapeHtml(d.memo || "맞춤 개인레슨") + '</div></div>' +
-        '<div class="detail-cell"><div class="d-lbl">공간</div><div class="d-val">프라이빗룸</div></div>' +
-      '</div>' +
-      '<div class="sheet-note">예약 확인 전용 화면이에요. 시간 변경이나 취소는 샛별강사에게 직접 연락해 주세요.</div>';
-
-    var actions = document.getElementById("sheetActions");
-    actions.className = "sheet-actions single";
-    actions.innerHTML = "";
-    var closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "btn-primary";
-    closeBtn.textContent = "확인";
-    closeBtn.addEventListener("click", closeSheet);
-    actions.appendChild(closeBtn);
-    document.getElementById("sheetBackdrop").classList.add("open");
+    var nameEl = $(prefix + "NewName");
+    var phoneEl = $(prefix + "NewPhone");
+    var name = (nameEl ? nameEl.value : "").trim();
+    var phone = ((phoneEl ? phoneEl.value : "") || "").replace(/[^0-9]/g, "").slice(0, 4);
+    if (phoneEl) phoneEl.value = phone;
+    if (!name) throw new Error("새 회원 이름을 입력해 주세요.");
+    if (!/^\d{4}$/.test(phone)) throw new Error("새 회원의 휴대폰 뒷 4자리를 입력해 주세요.");
+    if (state.adminData) {
+      for (var i = 0; i < state.adminData.members.length; i++) {
+        var m = state.adminData.members[i];
+        if (m.name === name && m.phone_last4 === phone) return m;
+      }
+    }
+    var res = await rpcOk("admin_upsert_member", { p_pin: pin, p_name: name, p_phone_last4: phone, p_memo: "" });
+    return normalizeMember(res.member);
   }
 
   function openAdminSheet(slot) {
-    var d = getSlotData(slot);
+    var pin = getAdminPin();
+    if (!pin) { showAuthOverlay("admin"); return; }
+    var b = slot.booking || findAdminBooking(slot.date, slot.time);
+    var isBooked = !!b;
+    var d = b ? {
+      member_id: b.member_id,
+      member: getMemberName(b.member_id),
+      memo: b.memo || "",
+      status: b.status || "scheduled"
+    } : { member_id: "", member: "", memo: "", status: "scheduled" };
+    var selectedStatus = d.status;
     var dObj = getDateObj(slot.date);
-    var isBooked = !!d.member;
-    var selectedStatus = d.status || "scheduled";
 
-    document.getElementById("sheetTitle").textContent = isBooked ? "출결 · 예약 수정" : "회원 예약 등록";
-    document.getElementById("sheetSub").textContent = dObj.label + " · " + slot.time + " (샛별강사 1:1)";
+    $("sheetTitle").textContent = isBooked ? "출결 · 예약 수정" : "회원 예약 등록";
+    $("sheetSub").textContent = dObj.label + " · " + slot.time + " (샛별강사 1:1)";
 
     var attHtml = isBooked
       ? '<div class="field"><label>출결 상태</label><div class="att-picker" id="attPicker">' +
@@ -2750,16 +3118,17 @@
         '</div></div>'
       : '';
 
-    document.getElementById("sheetBody").innerHTML =
+    $("sheetBody").innerHTML =
       attHtml +
-      '<div class="field"><label for="memberNameInput">회원 이름</label><input id="memberNameInput" type="text" placeholder="예: 김민서" value="' + escapeHtml(d.member) + '"></div>' +
+      memberPickerHtml("book", d.member_id) +
       '<div class="field"><label for="memoInput">수업 메모 (선택)</label><input id="memoInput" type="text" placeholder="예: 체형 교정 리포머" value="' + escapeHtml(d.memo) + '"></div>' +
       '<div class="sheet-note">출석/노쇼로 저장할 때만 수강권에서 1회 차감돼요. 예정 상태는 차감되지 않아요.</div>';
 
+    bindMemberPicker("book");
     if (isBooked) {
-      document.querySelectorAll("#attPicker .att-btn").forEach(function (b) {
-        b.addEventListener("click", function () {
-          selectedStatus = b.getAttribute("data-st");
+      document.querySelectorAll("#attPicker .att-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectedStatus = btn.getAttribute("data-st");
           document.querySelectorAll("#attPicker .att-btn").forEach(function (x) {
             x.classList.toggle("active", x.getAttribute("data-st") === selectedStatus);
           });
@@ -2767,7 +3136,7 @@
       });
     }
 
-    var actions = document.getElementById("sheetActions");
+    var actions = $("sheetActions");
     actions.className = "sheet-actions";
     actions.innerHTML = "";
 
@@ -2776,11 +3145,19 @@
     if (isBooked) {
       leftBtn.className = "btn-warn";
       leftBtn.textContent = "예약 취소";
-      leftBtn.addEventListener("click", function () {
-        setSlotData(slot.id, "", "", !!slot.custom, "scheduled");
-        closeSheet();
-        showToast("예약이 취소됐어요");
-        renderAll();
+      leftBtn.addEventListener("click", async function () {
+        if (!window.confirm("이 예약을 취소할까요?")) return;
+        setButtonBusy(leftBtn, true, "취소 중...");
+        try {
+          await rpcOk("admin_delete_booking", { p_pin: pin, p_lesson_date: slot.date, p_lesson_time: slot.time });
+          await reloadAdminData();
+          closeSheet();
+          showToast("예약이 취소됐어요");
+          renderAll();
+        } catch (e) {
+          showToast(e.message || "예약을 취소하지 못했어요");
+          setButtonBusy(leftBtn, false);
+        }
       });
     } else {
       leftBtn.className = "btn-secondary";
@@ -2792,42 +3169,57 @@
     saveBtn.type = "button";
     saveBtn.className = "btn-primary";
     saveBtn.textContent = isBooked ? "저장하기" : "예약 등록하기";
-    saveBtn.addEventListener("click", function () {
-      var name = document.getElementById("memberNameInput").value.trim();
-      var memo = document.getElementById("memoInput").value.trim();
-      if (!name) {
-        showToast("회원 이름을 입력해 주세요");
-        return;
+    saveBtn.addEventListener("click", async function () {
+      var memo = ($("memoInput").value || "").trim();
+      if (saveBtn.disabled) return;
+      setButtonBusy(saveBtn, true, "저장 중...");
+      try {
+        var member = await resolveMemberPicker("book", pin);
+        await rpcOk("admin_save_booking", {
+          p_pin: pin,
+          p_member_id: member.id,
+          p_lesson_date: slot.date,
+          p_lesson_time: slot.time,
+          p_status: selectedStatus,
+          p_memo: memo
+        });
+        await reloadAdminData();
+        closeSheet();
+        var stLabel = selectedStatus === "present" ? " (출석)" : (selectedStatus === "noshow" ? " (노쇼)" : "");
+        showToast(member.name + " 회원님 예약이 저장됐어요" + stLabel);
+        renderAll();
+      } catch (e) {
+        showToast(e.message || "예약을 저장하지 못했어요");
+        if (document.body.contains(saveBtn)) setButtonBusy(saveBtn, false);
       }
-      setSlotData(slot.id, name, memo, !!slot.custom, selectedStatus);
-      closeSheet();
-      var stLabel = selectedStatus === "present" ? " (출석)" : (selectedStatus === "noshow" ? " (노쇼)" : "");
-      showToast(name + " 회원님 예약이 저장됐어요" + stLabel);
-      renderAll();
     });
 
     actions.appendChild(leftBtn);
     actions.appendChild(saveBtn);
-    document.getElementById("sheetBackdrop").classList.add("open");
+    $("sheetBackdrop").classList.add("open");
   }
 
   function openCustomTimeSheet() {
+    var pin = getAdminPin();
+    if (!pin) { showAuthOverlay("admin"); return; }
     var dObj = getDateObj(state.date);
-    document.getElementById("sheetTitle").textContent = "30분·직접 시간 예약 추가";
-    document.getElementById("sheetSub").textContent = dObj.label + " · 09:00 ~ 21:00 (30분 단위)";
+    $("sheetTitle").textContent = "30분·직접 시간 예약 추가";
+    $("sheetSub").textContent = dObj.label + " · 09:00 ~ 21:00 (30분 단위)";
 
     var optionsHtml = HALF_HOURS.map(function (t) {
       var sel = t === "10:30" ? " selected" : "";
       return '<option value="' + t + '"' + sel + '>' + t + '</option>';
     }).join("");
 
-    document.getElementById("sheetBody").innerHTML =
+    $("sheetBody").innerHTML =
       '<div class="field"><label for="customTimeSelect">시작 시간</label><select id="customTimeSelect">' + optionsHtml + '</select></div>' +
-      '<div class="field"><label for="memberNameInput">회원 이름</label><input id="memberNameInput" type="text" placeholder="예: 김민서"></div>' +
+      memberPickerHtml("custom", "") +
       '<div class="field"><label for="memoInput">수업 메모 (선택)</label><input id="memoInput" type="text" placeholder="예: 체형 교정 리포머"></div>' +
       '<div class="sheet-note">30분 단위 시간을 선택해 등록하면 시간순으로 자동 정렬돼요. 취소하면 목록에서도 깔끔하게 지워져요.</div>';
 
-    var actions = document.getElementById("sheetActions");
+    bindMemberPicker("custom");
+
+    var actions = $("sheetActions");
     actions.className = "sheet-actions";
     actions.innerHTML = "";
 
@@ -2841,24 +3233,39 @@
     saveBtn.type = "button";
     saveBtn.className = "btn-primary";
     saveBtn.textContent = "예약 추가하기";
-    saveBtn.addEventListener("click", function () {
-      var t = document.getElementById("customTimeSelect").value;
-      var name = document.getElementById("memberNameInput").value.trim();
-      var memo = document.getElementById("memoInput").value.trim();
-      if (!name) {
-        showToast("회원 이름을 입력해 주세요");
-        return;
+    saveBtn.addEventListener("click", async function () {
+      if (saveBtn.disabled) return;
+      var t = $("customTimeSelect").value;
+      var memo = ($("memoInput").value || "").trim();
+      var existing = findAdminBooking(state.date, t);
+      if (existing) {
+        var existingName = getMemberName(existing.member_id);
+        if (!window.confirm(t + "에 이미 " + existingName + " 회원님 예약이 있어요. 새 예약으로 덮어쓸까요?")) return;
       }
-      var isCustom = HOURS.indexOf(t) === -1;
-      setSlotData(state.date + "_" + t, name, memo, isCustom);
-      closeSheet();
-      showToast(t + " " + name + " 회원님 예약이 추가됐어요");
-      renderAll();
+      setButtonBusy(saveBtn, true, "추가 중...");
+      try {
+        var member = await resolveMemberPicker("custom", pin);
+        await rpcOk("admin_save_booking", {
+          p_pin: pin,
+          p_member_id: member.id,
+          p_lesson_date: state.date,
+          p_lesson_time: t,
+          p_status: "scheduled",
+          p_memo: memo
+        });
+        await reloadAdminData();
+        closeSheet();
+        showToast(t + " " + member.name + " 회원님 예약이 추가됐어요");
+        renderAll();
+      } catch (e) {
+        showToast(e.message || "예약을 추가하지 못했어요");
+        if (document.body.contains(saveBtn)) setButtonBusy(saveBtn, false);
+      }
     });
 
     actions.appendChild(cancelBtn);
     actions.appendChild(saveBtn);
-    document.getElementById("sheetBackdrop").classList.add("open");
+    $("sheetBackdrop").classList.add("open");
   }
 
   function computeBulkCandidates(startDateId, selectedDows, timeStr, mode) {
@@ -2866,24 +3273,20 @@
     if (!selectedDows || selectedDows.length === 0) return results;
     var startIdx = DATES.findIndex(function (d) { return d.id === startDateId; });
     if (startIdx < 0) startIdx = 0;
-
     var maxDays = mode === "8w" ? 56 : (mode === "4w" ? 28 : 60);
     var maxCount = mode === "10c" ? 10 : 99;
+    var bookedMap = getAdminBookingMap();
 
     for (var i = startIdx; i < DATES.length && (i - startIdx) < maxDays && results.length < maxCount; i++) {
       var dObj = DATES[i];
       if (selectedDows.indexOf(dObj.dowIdx) !== -1) {
         var slotId = dObj.id + "_" + timeStr;
-        var existing = getSlotData({
-          id: slotId,
-          defaultMember: (DEFAULT_BOOKINGS[slotId] || {}).member || "",
-          defaultMemo: (DEFAULT_BOOKINGS[slotId] || {}).memo || ""
-        });
+        var existing = bookedMap[slotId];
         results.push({
           dateObj: dObj,
           slotId: slotId,
           time: timeStr,
-          conflictMember: existing.member || ""
+          conflictMember: existing ? getMemberName(existing.member_id) : ""
         });
       }
     }
@@ -2891,9 +3294,11 @@
   }
 
   function openBulkSheet() {
-    var bulkMode = "repeat"; // "repeat" | "manual"
-    var selectedDows = [2, 4]; // default Tue, Thu
-    var pickedMap = {}; // { dateId: "10:00" }
+    var pin = getAdminPin();
+    if (!pin) { showAuthOverlay("admin"); return; }
+    var bulkMode = "repeat";
+    var selectedDows = [2, 4];
+    var pickedMap = {};
 
     var timeOptions = HALF_HOURS.map(function (t) {
       return '<option value="' + t + '"' + (t === "10:00" ? " selected" : "") + '>' + t + '</option>';
@@ -2912,7 +3317,7 @@
     }).join("");
 
     var calDays = DATES.slice(0, 42);
-    var firstDow = new Date(calDays[0].id + "T00:00:00").getDay();
+    var firstDow = getDateObj(calDays[0].id).dowIdx;
     var emptyHtml = "";
     for (var eIdx = 0; eIdx < firstDow; eIdx++) {
       emptyHtml += '<div class="pick-date-empty" aria-hidden="true"></div>';
@@ -2925,16 +3330,15 @@
     }).join("");
     var calHeadHtml = '<div class="pick-cal-head"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>';
 
-    document.getElementById("sheetTitle").textContent = "한 달 일괄 예약 등록";
-    document.getElementById("sheetSub").textContent = "요일 반복도, 날짜 직접 선택도 한 번에 등록할 수 있어요.";
-    document.getElementById("sheetBody").innerHTML =
-      '<div class="field"><label for="bulkMember">회원 이름</label><input id="bulkMember" type="text" placeholder="예: 김민서"></div>' +
+    $("sheetTitle").textContent = "한 달 일괄 예약 등록";
+    $("sheetSub").textContent = "요일 반복도, 날짜 직접 선택도 한 번에 등록할 수 있어요.";
+    $("sheetBody").innerHTML =
+      memberPickerHtml("bulk", "") +
       '<div class="field"><label for="bulkMemo">수업 메모 (선택)</label><input id="bulkMemo" type="text" placeholder="예: 체형 교정 리포머"></div>' +
       '<div class="bulk-mode-tabs" role="tablist">' +
         '<button type="button" class="bulk-mode-btn active" id="bulkModeRepeat">요일 반복</button>' +
         '<button type="button" class="bulk-mode-btn" id="bulkModeManual">날짜 직접 선택</button>' +
       '</div>' +
-
       '<div id="bulkRepeatPane">' +
         '<div class="field"><label>반복 요일 (여러 개 선택 가능)</label><div class="dow-picker" id="bulkDowPicker">' + dowHtml + '</div></div>' +
         '<div class="detail-grid">' +
@@ -2948,14 +3352,15 @@
         '<div class="field"><label for="bulkStart">시작 날짜</label><select id="bulkStart">' + startOptions + '</select></div>' +
         '<div class="bulk-preview" id="bulkPreview"></div>' +
       '</div>' +
-
       '<div id="bulkManualPane" class="hidden">' +
         '<div class="field"><label for="manualDefaultTime">기본 시간 (날짜 추가 시 적용)</label><select id="manualDefaultTime">' + timeOptions + '</select></div>' +
         '<div class="field"><label>원하는 날짜 콕콕 선택</label>' + calHeadHtml + '<div class="pick-cal-grid" id="manualCalGrid">' + calHtml + '</div></div>' +
         '<div class="pick-list" id="manualPickList"></div>' +
       '</div>';
 
-    var actions = document.getElementById("sheetActions");
+    bindMemberPicker("bulk");
+
+    var actions = $("sheetActions");
     actions.className = "sheet-actions";
     actions.innerHTML = "";
 
@@ -2971,37 +3376,34 @@
     saveBtn.textContent = "한 번에 등록하기";
 
     function updateRepeatPreview() {
-      var timeStr = document.getElementById("bulkTime").value;
-      var rangeVal = document.getElementById("bulkRange").value;
-      var startVal = document.getElementById("bulkStart").value;
+      var timeStr = $("bulkTime").value;
+      var rangeVal = $("bulkRange").value;
+      var startVal = $("bulkStart").value;
       var cands = computeBulkCandidates(startVal, selectedDows, timeStr, rangeVal);
       var free = cands.filter(function (c) { return !c.conflictMember; });
       var conflicts = cands.filter(function (c) { return !!c.conflictMember; });
 
-      var box = document.getElementById("bulkPreview");
+      var box = $("bulkPreview");
       if (cands.length === 0) {
         box.innerHTML = "반복할 요일을 하나 이상 선택해 주세요.";
         if (bulkMode === "repeat") saveBtn.textContent = "한 번에 등록하기";
         return;
       }
       var listText = free.map(function (c) { return c.dateObj.shortLabel; }).join(", ");
-      var html = '<div><strong>신규 등록 ' + free.length + '건</strong> (' + timeStr + ')</div>';
-      if (listText) html += '<div style="margin-top:4px">' + listText + '</div>';
+      var html = '<div><strong>신규 등록 ' + free.length + '건</strong> (' + escapeHtml(timeStr) + ')</div>';
+      if (listText) html += '<div style="margin-top:4px">' + escapeHtml(listText) + '</div>';
       if (conflicts.length > 0) {
         var cText = conflicts.map(function (c) { return c.dateObj.shortLabel + "(" + escapeHtml(c.conflictMember) + ")"; }).join(", ");
         html += '<div class="bulk-conflict" style="margin-top:6px">기존 예약 건너뜀 ' + conflicts.length + '건: ' + cText + '</div>';
       }
       box.innerHTML = html;
-      if (bulkMode === "repeat") {
-        saveBtn.textContent = free.length > 0 ? free.length + "건 한 번에 등록" : "빈 날짜 없음";
-      }
+      if (bulkMode === "repeat") saveBtn.textContent = free.length > 0 ? (free.length + "건 한 번에 등록") : "빈 날짜 없음";
     }
 
     function updateManualList() {
       var keys = Object.keys(pickedMap).sort();
-      var listEl = document.getElementById("manualPickList");
+      var listEl = $("manualPickList");
       listEl.innerHTML = "";
-
       document.querySelectorAll("#manualCalGrid .pick-date-btn").forEach(function (btn) {
         btn.classList.toggle("active", !!pickedMap[btn.getAttribute("data-date")]);
       });
@@ -3034,22 +3436,22 @@
       });
 
       if (bulkMode === "manual") {
-        saveBtn.textContent = keys.length > 0 ? keys.length + "건 한 번에 등록" : "날짜 선택 필요";
+        saveBtn.textContent = keys.length > 0 ? (keys.length + "건 한 번에 등록") : "날짜 선택 필요";
       }
     }
 
     function switchBulkMode(mode) {
       bulkMode = mode;
-      document.getElementById("bulkModeRepeat").classList.toggle("active", mode === "repeat");
-      document.getElementById("bulkModeManual").classList.toggle("active", mode === "manual");
-      document.getElementById("bulkRepeatPane").classList.toggle("hidden", mode !== "repeat");
-      document.getElementById("bulkManualPane").classList.toggle("hidden", mode !== "manual");
+      $("bulkModeRepeat").classList.toggle("active", mode === "repeat");
+      $("bulkModeManual").classList.toggle("active", mode === "manual");
+      $("bulkRepeatPane").classList.toggle("hidden", mode !== "repeat");
+      $("bulkManualPane").classList.toggle("hidden", mode !== "manual");
       if (mode === "repeat") updateRepeatPreview();
       else updateManualList();
     }
 
-    document.getElementById("bulkModeRepeat").addEventListener("click", function () { switchBulkMode("repeat"); });
-    document.getElementById("bulkModeManual").addEventListener("click", function () { switchBulkMode("manual"); });
+    $("bulkModeRepeat").addEventListener("click", function () { switchBulkMode("repeat"); });
+    $("bulkModeManual").addEventListener("click", function () { switchBulkMode("manual"); });
 
     document.querySelectorAll("#bulkDowPicker .dow-pill").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -3061,167 +3463,325 @@
         updateRepeatPreview();
       });
     });
-    document.getElementById("bulkTime").addEventListener("change", updateRepeatPreview);
-    document.getElementById("bulkRange").addEventListener("change", updateRepeatPreview);
-    document.getElementById("bulkStart").addEventListener("change", updateRepeatPreview);
+    $("bulkTime").addEventListener("change", updateRepeatPreview);
+    $("bulkRange").addEventListener("change", updateRepeatPreview);
+    $("bulkStart").addEventListener("change", updateRepeatPreview);
 
     document.querySelectorAll("#manualCalGrid .pick-date-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var dateId = btn.getAttribute("data-date");
         if (pickedMap[dateId]) delete pickedMap[dateId];
-        else pickedMap[dateId] = document.getElementById("manualDefaultTime").value;
+        else pickedMap[dateId] = $("manualDefaultTime").value;
         updateManualList();
       });
     });
 
-    saveBtn.addEventListener("click", function () {
-      var name = document.getElementById("bulkMember").value.trim();
-      var memo = document.getElementById("bulkMemo").value.trim();
-      if (!name) {
-        showToast("회원 이름을 입력해 주세요");
-        return;
-      }
+    saveBtn.addEventListener("click", async function () {
+      if (saveBtn.disabled) return;
+      var memo = ($("bulkMemo").value || "").trim();
+      var targets = [];
+      var skipped = 0;
 
       if (bulkMode === "repeat") {
-        var timeStr = document.getElementById("bulkTime").value;
-        var rangeVal = document.getElementById("bulkRange").value;
-        var startVal = document.getElementById("bulkStart").value;
+        var timeStr = $("bulkTime").value;
+        var rangeVal = $("bulkRange").value;
+        var startVal = $("bulkStart").value;
         var cands = computeBulkCandidates(startVal, selectedDows, timeStr, rangeVal);
         var free = cands.filter(function (c) { return !c.conflictMember; });
         if (free.length === 0) {
           showToast("등록할 수 있는 빈 날짜가 없어요");
           return;
         }
-        var isCustom = HOURS.indexOf(timeStr) === -1;
-        free.forEach(function (c) {
-          setSlotData(c.slotId, name, memo, isCustom);
-        });
-        closeSheet();
-        showToast(name + " 회원님 " + free.length + "건이 한 번에 예약됐어요!");
-        renderAll();
+        targets = free.map(function (c) { return { date: c.dateObj.id, time: timeStr }; });
       } else {
         var keys = Object.keys(pickedMap).sort();
         if (keys.length === 0) {
           showToast("예약할 날짜를 하나 이상 선택해 주세요");
           return;
         }
-        var added = 0;
-        var skipped = 0;
         keys.forEach(function (dateId) {
           var t = pickedMap[dateId];
-          var slotId = dateId + "_" + t;
-          var existing = getSlotData({
-            id: slotId,
-            defaultMember: (DEFAULT_BOOKINGS[slotId] || {}).member || "",
-            defaultMemo: (DEFAULT_BOOKINGS[slotId] || {}).memo || ""
-          });
-          if (existing.member && existing.member !== name) {
+          if (findAdminBooking(dateId, t)) {
             skipped++;
             return;
           }
-          var isCustom = HOURS.indexOf(t) === -1;
-          setSlotData(slotId, name, memo, isCustom);
-          added++;
+          targets.push({ date: dateId, time: t });
         });
+        if (targets.length === 0) {
+          showToast("선택한 날짜가 모두 이미 예약되어 있어요");
+          return;
+        }
+      }
+
+      setButtonBusy(saveBtn, true, "등록 중...");
+      var member = null;
+      var success = 0;
+      var failed = 0;
+      var lastError = "";
+      try {
+        member = await resolveMemberPicker("bulk", pin);
+        for (var i = 0; i < targets.length; i++) {
+          var tgt = targets[i];
+          saveBtn.textContent = "등록 중... (" + (i + 1) + "/" + targets.length + ")";
+          try {
+            await rpcOk("admin_save_booking", {
+              p_pin: pin,
+              p_member_id: member.id,
+              p_lesson_date: tgt.date,
+              p_lesson_time: tgt.time,
+              p_status: "scheduled",
+              p_memo: memo
+            });
+            success++;
+          } catch (e) {
+            failed++;
+            lastError = e.message || "";
+          }
+        }
+        await reloadAdminData();
         closeSheet();
-        showToast(added + "건 등록 완료" + (skipped > 0 ? " (" + skipped + "건 기존 예약 건너뜀)" : ""));
+        var msg = success + "건 등록 완료";
+        if (skipped > 0) msg += " (" + skipped + "건 기존 예약 건너뜀)";
+        if (failed > 0) msg = success + "건 등록 · " + failed + "건 실패";
+        showToast(msg);
         renderAll();
+        if (failed > 0 && lastError) console.warn("Bulk booking error:", lastError);
+      } catch (e) {
+        showToast(e.message || "예약을 등록하지 못했어요");
+        if (document.body.contains(saveBtn)) setButtonBusy(saveBtn, false);
       }
     });
 
     actions.appendChild(cancelBtn);
     actions.appendChild(saveBtn);
     updateRepeatPreview();
-    document.getElementById("sheetBackdrop").classList.add("open");
+    $("sheetBackdrop").classList.add("open");
   }
 
-  function getSavedMembers() {
-    try {
-      var raw = localStorage.getItem("pilates_members_v1");
-      var list = raw ? JSON.parse(raw) : [];
-      return Array.isArray(list) ? list : [];
-    } catch (e) {
-      return [];
-    }
-  }
+  function openPaymentSheet(existing) {
+    var pin = getAdminPin();
+    if (!pin) { showAuthOverlay("admin"); return; }
+    var isEdit = !!existing;
+    var cur = existing ? {
+      id: existing.id,
+      member_id: existing.member_id,
+      total_sessions: parseInt(existing.total_sessions || existing.pass, 10) || 10,
+      amount: parseInt(existing.amount, 10) || 0,
+      method: existing.method || "카드",
+      paid_at: existing.paid_at || existing.date || state.date,
+      memo: existing.memo || "",
+      photo: existing.photo || ""
+    } : {
+      id: null,
+      member_id: "",
+      total_sessions: 10,
+      amount: DEFAULT_PAY_PRICES["10"],
+      method: "카드",
+      paid_at: state.date,
+      memo: "",
+      photo: ""
+    };
 
-  function setSavedMembers(list) {
-    try {
-      localStorage.setItem("pilates_members_v1", JSON.stringify(list));
-    } catch (e) {}
-  }
+    $("sheetTitle").textContent = isEdit ? "결제 내역 수정 · 삭제" : "새 결제 등록";
+    $("sheetSub").textContent = "수강권 결제 금액과 결제 수단을 기록해 매출을 관리해요.";
 
-  function getHiddenMembers() {
-    try {
-      var raw = localStorage.getItem("pilates_hidden_members_v1");
-      var list = raw ? JSON.parse(raw) : [];
-      return Array.isArray(list) ? list : [];
-    } catch (e) {
-      return [];
-    }
-  }
+    var passValues = ["10", "20", "30"];
+    if (passValues.indexOf(String(cur.total_sessions)) === -1) passValues.push(String(cur.total_sessions));
+    var passOptions = passValues.map(function (v) {
+      return '<option value="' + v + '"' + (String(cur.total_sessions) === v ? " selected" : "") + '>' + v + '회권</option>';
+    }).join("");
 
-  function setHiddenMembers(list) {
-    try {
-      localStorage.setItem("pilates_hidden_members_v1", JSON.stringify(list));
-    } catch (e) {}
-  }
+    $("sheetBody").innerHTML =
+      memberPickerHtml("pay", cur.member_id) +
+      '<div class="detail-grid">' +
+        '<div class="field" style="margin:0"><label for="payPass">수강권</label><select id="payPass">' + passOptions + '</select></div>' +
+        '<div class="field" style="margin:0"><label for="payMethod">결제 수단</label><select id="payMethod">' +
+          '<option value="카드"' + (cur.method === "카드" ? " selected" : "") + '>카드</option>' +
+          '<option value="계좌이체"' + (cur.method === "계좌이체" ? " selected" : "") + '>계좌이체</option>' +
+          '<option value="현금"' + (cur.method === "현금" ? " selected" : "") + '>현금</option>' +
+        '</select></div>' +
+      '</div>' +
+      '<div class="detail-grid">' +
+        '<div class="field" style="margin:0;min-width:0;"><label for="payAmount">결제 금액 (원)</label><input id="payAmount" type="number" inputmode="numeric" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;" value="' + (parseInt(cur.amount, 10) || 0) + '"></div>' +
+        '<div class="field" style="margin:0;min-width:0;"><label for="payDate">결제일</label><input id="payDate" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;" value="' + escapeHtml(cur.paid_at) + '"></div>' +
+      '</div>' +
+      '<div class="field"><label for="payMemo">메모 (선택)</label><input id="payMemo" type="text" placeholder="예: 재등록 할인 적용" value="' + escapeHtml(cur.memo || "") + '"></div>' +
+      '<div class="field"><label for="payPhoto">사진 첨부 (영수증·이체 확인 등, 선택)</label>' +
+        '<input id="payPhoto" type="file" accept="image/*" style="width:100%;font-size:13px;padding:8px 0;">' +
+        '<div id="payPhotoPreviewWrap" style="margin-top:8px;' + (cur.photo ? '' : 'display:none;') + '">' +
+          '<img id="payPhotoPreview" src="' + (cur.photo || '') + '" alt="첨부 사진" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid #F2D7E2;background:#FFF9FB;">' +
+          '<button id="payPhotoRemove" type="button" style="margin-top:6px;padding:6px 12px;border-radius:10px;border:1px solid #F2D7E2;background:#fff;color:#D6456B;font-size:12px;font-weight:600;cursor:pointer;">사진 삭제</button>' +
+        '</div>' +
+      '</div>';
 
-  function getMergedRoster() {
-    var hidden = {};
-    getHiddenMembers().forEach(function (name) { hidden[name] = true; });
-    var map = {};
-    getSavedMembers().forEach(function (m) {
-      if (!m || !m.name) return;
-      map[m.name] = {
-        id: m.id || ("mem_" + encodeURIComponent(m.name)),
-        name: m.name,
-        phoneLast4: m.phoneLast4 || "",
-        memo: m.memo || "",
-        explicit: true
+    bindMemberPicker("pay");
+
+    var currentPhoto = cur.photo || "";
+    var photoInput = $("payPhoto");
+    var previewWrap = $("payPhotoPreviewWrap");
+    var previewImg = $("payPhotoPreview");
+    var removeBtn = $("payPhotoRemove");
+
+    removeBtn.addEventListener("click", function () {
+      currentPhoto = "";
+      photoInput.value = "";
+      previewImg.src = "";
+      previewWrap.style.display = "none";
+    });
+
+    photoInput.addEventListener("change", function () {
+      var file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var maxW = 900;
+          var w = img.width;
+          var h = img.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          var canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          currentPhoto = canvas.toDataURL("image/jpeg", 0.72);
+          previewImg.src = currentPhoto;
+          previewWrap.style.display = "block";
+        };
+        img.onerror = function () { showToast("사진을 불러오지 못했어요"); };
+        img.src = ev.target.result;
       };
+      reader.readAsDataURL(file);
     });
-    getAllBooked().forEach(function (entry) {
-      if (entry.member && !map[entry.member] && !hidden[entry.member]) {
-        map[entry.member] = { id: "mem_" + encodeURIComponent(entry.member), name: entry.member, phoneLast4: "", memo: "", explicit: false };
+
+    var passSel = $("payPass");
+    passSel.addEventListener("change", function () {
+      if (!isEdit) $("payAmount").value = DEFAULT_PAY_PRICES[passSel.value] || 0;
+    });
+
+    var actions = $("sheetActions");
+    actions.className = "sheet-actions";
+    actions.innerHTML = "";
+
+    var leftBtn = document.createElement("button");
+    leftBtn.type = "button";
+    if (isEdit) {
+      leftBtn.className = "btn-warn";
+      leftBtn.textContent = "삭제";
+      leftBtn.addEventListener("click", async function () {
+        if (!window.confirm("이 결제 내역을 삭제할까요?")) return;
+        if (leftBtn.disabled) return;
+        setButtonBusy(leftBtn, true, "삭제 중...");
+        try {
+          await rpcOk("admin_delete_pass", { p_pin: pin, p_pass_id: cur.id });
+          await reloadAdminData();
+          closeSheet();
+          showToast("결제 내역이 삭제됐어요");
+          renderAll();
+        } catch (e) {
+          showToast(e.message || "결제 내역을 삭제하지 못했어요");
+          if (document.body.contains(leftBtn)) setButtonBusy(leftBtn, false);
+        }
+      });
+    } else {
+      leftBtn.className = "btn-secondary";
+      leftBtn.textContent = "닫기";
+      leftBtn.addEventListener("click", closeSheet);
+    }
+
+    var saveBtn = document.createElement("button");
+    saveBtn.type = "button";
+    saveBtn.className = "btn-primary";
+    saveBtn.textContent = isEdit ? "수정 저장" : "결제 등록하기";
+    saveBtn.addEventListener("click", async function () {
+      if (saveBtn.disabled) return;
+      var amt = parseInt($("payAmount").value, 10) || 0;
+      var totalSessions = parseInt(passSel.value, 10) || 0;
+      var paidAt = $("payDate").value || state.date;
+      var method = $("payMethod").value;
+      var memo = ($("payMemo").value || "").trim();
+      if (totalSessions <= 0) { showToast("수강권 횟수를 확인해 주세요"); return; }
+      if (amt <= 0) { showToast("결제 금액을 입력해 주세요"); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(paidAt)) { showToast("결제일을 선택해 주세요"); return; }
+
+      setButtonBusy(saveBtn, true, isEdit ? "저장 중..." : "등록 중...");
+      var addedNewPass = false;
+      try {
+        var member = await resolveMemberPicker("pay", pin);
+        await rpcOk("admin_add_pass", {
+          p_pin: pin,
+          p_member_id: member.id,
+          p_total_sessions: totalSessions,
+          p_amount: amt,
+          p_method: method,
+          p_paid_at: paidAt,
+          p_memo: memo,
+          p_photo: currentPhoto
+        });
+        addedNewPass = true;
+        if (isEdit) {
+          try {
+            await rpcOk("admin_delete_pass", { p_pin: pin, p_pass_id: cur.id });
+          } catch (delErr) {
+            try { await reloadAdminData(); } catch (e2) {}
+            closeSheet();
+            renderAll();
+            showToast("새 결제는 저장됐지만 기존 내역 정리에 실패했어요. 목록을 확인해 주세요.");
+            return;
+          }
+        }
+        await reloadAdminData();
+        closeSheet();
+        showToast(member.name + " 회원님 " + (isEdit ? "결제가 수정됐어요!" : "결제가 저장됐어요!"));
+        renderAll();
+      } catch (e) {
+        if (addedNewPass) {
+          try { await reloadAdminData(); } catch (e2) {}
+          closeSheet();
+          renderAll();
+          showToast("결제는 저장됐어요. 화면을 새로 불러오지 못했으면 새로고침해 주세요.");
+        } else {
+          showToast(e.message || "결제를 저장하지 못했어요");
+          if (document.body.contains(saveBtn)) setButtonBusy(saveBtn, false);
+        }
       }
     });
-    getPayments().forEach(function (p) {
-      if (p.member && !map[p.member] && !hidden[p.member]) {
-        map[p.member] = { id: "mem_" + encodeURIComponent(p.member), name: p.member, phoneLast4: "", memo: "", explicit: false };
-      }
-    });
-    return Object.keys(map).sort().map(function (k) { return map[k]; });
+
+    actions.appendChild(leftBtn);
+    actions.appendChild(saveBtn);
+    $("sheetBackdrop").classList.add("open");
   }
 
   function renderAdminRoster() {
-    var q = (document.getElementById("rosterSearchInput").value || "").trim();
-    var all = getMergedRoster();
-    var withPhone = all.filter(function (m) { return /^[0-9]{4}$/.test(m.phoneLast4); }).length;
+    var q = ($("rosterSearchInput").value || "").trim();
+    var all = sortMembers(state.adminData ? state.adminData.members : []);
+    var withPhone = all.filter(function (m) { return /^[0-9]{4}$/.test(m.phone_last4); }).length;
 
-    document.getElementById("adminRosterKpis").innerHTML =
+    $("adminRosterKpis").innerHTML =
       '<div class="kpi"><div class="k-label">등록 회원</div><div class="k-val">' + all.length + '명</div></div>' +
       '<div class="kpi"><div class="k-label">번호 등록</div><div class="k-val">' + withPhone + '명</div></div>' +
       '<div class="kpi"><div class="k-label">번호 미입력</div><div class="k-val">' + (all.length - withPhone) + '명</div></div>';
 
     var filtered = q ? all.filter(function (m) {
-      return m.name.indexOf(q) !== -1 || m.phoneLast4.indexOf(q) !== -1;
+      return m.name.indexOf(q) !== -1 || m.phone_last4.indexOf(q) !== -1;
     }) : all;
 
-    var box = document.getElementById("adminRosterList");
+    var box = $("adminRosterList");
     box.innerHTML = "";
     if (filtered.length === 0) {
       box.innerHTML = '<div class="panel empty">' + (q ? '검색 결과가 없어요.' : '아직 등록된 회원이 없어요. 위의 + 회원 등록 버튼을 눌러 보세요!') + '</div>';
       return;
     }
 
-    var allBookings = getAllBooked();
+    var allBookings = state.adminData.bookings;
     filtered.forEach(function (m) {
-      var memBookings = allBookings.filter(function (b) { return b.member === m.name; });
-      var usedCnt = memBookings.filter(function (b) { return b.status === "present" || b.status === "noshow"; }).length;
-      var passes = getMemberPasses(m.name, usedCnt);
+      var memBookings = allBookings.filter(function (b) { return b.member_id === m.id; });
+      var passes = getAdminPassesForMember(m.id);
       var activePass = passes.find(function (p) { return !p.isDone; });
-      var passText = activePass ? (activePass.total + '회권 · 잔여 ' + activePass.remaining + '회') : (passes.length ? '수강권 소진' : '수강권 없음');
+      var passText = activePass ? (activePass.cap + '회권 · 잔여 ' + activePass.remaining + '회') : (passes.length ? '수강권 소진' : '수강권 없음');
 
       var card = document.createElement("div");
       card.className = "member-group-card";
@@ -3229,7 +3789,7 @@
       card.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
           '<div>' +
-            '<div style="font-size:16px;font-weight:700;color:#3A2630;">' + escapeHtml(m.name) + ' <span style="font-size:12px;font-weight:600;color:' + (m.phoneLast4 ? '#EA648C' : '#A9929D') + ';margin-left:6px;">' + (m.phoneLast4 ? ('뒷자리 ' + escapeHtml(m.phoneLast4)) : '번호 미입력') + '</span></div>' +
+            '<div style="font-size:16px;font-weight:700;color:#3A2630;">' + escapeHtml(m.name) + ' <span style="font-size:12px;font-weight:600;color:#EA648C;margin-left:6px;">뒷자리 ' + escapeHtml(m.phone_last4) + '</span></div>' +
             '<div style="font-size:12px;color:#8D6E7B;margin-top:4px;">' + escapeHtml(passText) + ' · 예약 ' + memBookings.length + '건' + (m.memo ? (' · ' + escapeHtml(m.memo)) : '') + '</div>' +
           '</div>' +
           '<span style="font-size:12px;font-weight:600;color:#EA648C;background:#FFF0F5;padding:6px 10px;border-radius:10px;flex-shrink:0;">수정</span>' +
@@ -3240,179 +3800,234 @@
   }
 
   function openMemberRosterSheet(existing) {
+    var pin = getAdminPin();
+    if (!pin) { showAuthOverlay("admin"); return; }
     var isEdit = !!existing;
-    var cur = existing || { id: "mem_" + Date.now(), name: "", phoneLast4: "", memo: "" };
-    document.getElementById("sheetTitle").textContent = isEdit ? (cur.name + " 회원 정보 수정") : "새 회원 등록";
-    document.getElementById("sheetSub").textContent = "회원 이름과 휴대폰 번호 뒷 4자리를 등록해 두면 나중에 번호 로그인과 바로 연결돼요.";
+    var cur = existing || { id: null, name: "", phone_last4: "", memo: "" };
+    var hasHistory = false;
+    if (isEdit && state.adminData) {
+      hasHistory = state.adminData.bookings.some(function (b) { return b.member_id === cur.id; }) ||
+        state.adminData.passes.some(function (p) { return p.member_id === cur.id; });
+    }
 
-    var body = document.getElementById("sheetBody");
-    body.innerHTML =
-      '<div class="field"><label for="rosterName">회원 이름</label><input id="rosterName" type="text" placeholder="예: 김다은" value="' + escapeHtml(cur.name) + '"></div>' +
-      '<div class="field"><label for="rosterPhone">휴대폰 번호 뒷 4자리</label><input id="rosterPhone" type="tel" inputmode="numeric" maxlength="4" placeholder="예: 1234" value="' + escapeHtml(cur.phoneLast4) + '"></div>' +
-      '<div class="field"><label for="rosterMemo">메모 (선택)</label><input id="rosterMemo" type="text" placeholder="예: 체형교정, 오전 시간 선호" value="' + escapeHtml(cur.memo) + '"></div>';
+    $("sheetTitle").textContent = isEdit ? (cur.name + " 회원 정보 수정") : "새 회원 등록";
+    $("sheetSub").textContent = "회원 이름과 휴대폰 번호 뒷 4자리를 등록해 두면 나중에 번호 로그인과 바로 연결돼요.";
 
-    var actions = document.getElementById("sheetActions");
+    var lockStyle = hasHistory ? ' style="background:var(--surface-2);opacity:.7;"' : '';
+    var hint = hasHistory
+      ? '<div class="sheet-note">예약·결제 이력이 있는 회원은 이름과 번호를 바꿀 수 없어요. 메모만 수정할 수 있어요.</div>'
+      : '';
+
+    $("sheetBody").innerHTML =
+      '<div class="field"><label for="rosterName">회원 이름</label><input id="rosterName" type="text" placeholder="회원 이름을 입력해 주세요" value="' + escapeHtml(cur.name) + '"'  + (hasHistory ? ' disabled' : '') + lockStyle + '></div>' +
+      '<div class="field"><label for="rosterPhone">휴대폰 번호 뒷 4자리</label><input id="rosterPhone" type="tel" inputmode="numeric" maxlength="4" placeholder="예: 1234" value="' + escapeHtml(cur.phone_last4) + '"' + (hasHistory ? ' disabled' : '') + lockStyle + '></div>' +
+      '<div class="field"><label for="rosterMemo">메모 (선택)</label><input id="rosterMemo" type="text" placeholder="예: 체형교정, 오전 시간 선호" value="' + escapeHtml(cur.memo) + '"></div>' +
+      hint;
+
+    var actions = $("sheetActions");
+    actions.className = "sheet-actions";
     actions.innerHTML = "";
 
     var leftBtn = document.createElement("button");
     leftBtn.type = "button";
     leftBtn.className = isEdit ? "btn-warn" : "btn-secondary";
     leftBtn.textContent = isEdit ? "삭제" : "닫기";
-    leftBtn.addEventListener("click", function () {
-      if (isEdit) {
-        var next = getSavedMembers().filter(function (m) { return m.name !== cur.name; });
-        setSavedMembers(next);
-        var hiddenList = getHiddenMembers().filter(function (n) { return n !== cur.name; });
-        hiddenList.push(cur.name);
-        setHiddenMembers(hiddenList);
-        showToast(cur.name + " 회원이 목록에서 삭제됐어요 (기존 예약·결제는 유지)");
-        renderAdminRoster();
+    leftBtn.addEventListener("click", async function () {
+      if (!isEdit) { closeSheet(); return; }
+      if (leftBtn.disabled) return;
+      if (!window.confirm(cur.name + " 회원님을 삭제할까요?\n이 회원의 예약과 결제 기록도 함께 삭제돼요.")) return;
+      setButtonBusy(leftBtn, true, "삭제 중...");
+      try {
+        await rpcOk("admin_delete_member", { p_pin: pin, p_member_id: cur.id });
+        await reloadAdminData();
+        closeSheet();
+        showToast(cur.name + " 회원이 삭제됐어요");
+        renderAll();
+      } catch (e) {
+        showToast(e.message || "회원을 삭제하지 못했어요");
+        if (document.body.contains(leftBtn)) setButtonBusy(leftBtn, false);
       }
-      closeSheet();
     });
 
     var saveBtn = document.createElement("button");
     saveBtn.type = "button";
     saveBtn.className = "btn-primary";
     saveBtn.textContent = isEdit ? "수정 저장" : "회원 등록하기";
-    saveBtn.addEventListener("click", function () {
-      var name = document.getElementById("rosterName").value.trim();
-      var phone = document.getElementById("rosterPhone").value.replace(/[^0-9]/g, "").slice(0, 4);
-      var memo = document.getElementById("rosterMemo").value.trim();
-      if (!name) {
-        showToast("회원 이름을 입력해 주세요");
-        return;
+    saveBtn.addEventListener("click", async function () {
+      if (saveBtn.disabled) return;
+      var nameEl = $("rosterName");
+      var phoneEl = $("rosterPhone");
+      var name = (nameEl.value || "").trim();
+      var phone = (phoneEl.value || "").replace(/[^0-9]/g, "").slice(0, 4);
+      if (!hasHistory) phoneEl.value = phone;
+      var memo = ($("rosterMemo").value || "").trim();
+      if (!name) { showToast("회원 이름을 입력해 주세요"); nameEl.focus(); return; }
+      if (!/^\d{4}$/.test(phone)) { showToast("휴대폰 뒷 4자리는 숫자 4자리로 입력해 주세요"); if (!hasHistory) phoneEl.focus(); return; }
+
+      if (!isEdit) {
+        var dup = state.adminData ? state.adminData.members.find(function (m) {
+          return m.name === name && m.phone_last4 === phone;
+        }) : null;
+        if (dup) { showToast("이미 같은 이름과 번호로 등록된 회원이 있어요"); return; }
       }
-      if (phone && phone.length !== 4) {
-        showToast("휴대폰 뒷 4자리는 숫자 4자리로 입력해 주세요");
-        return;
+
+      setButtonBusy(saveBtn, true, "저장 중...");
+      try {
+        var changedIdentity = isEdit && (name !== cur.name || phone !== cur.phone_last4);
+        if (isEdit && changedIdentity) {
+          if (hasHistory) throw new Error("예약·결제 이력이 있는 회원은 이름과 번호를 바꿀 수 없어요.");
+          var dup2 = state.adminData ? state.adminData.members.find(function (m) {
+            return m.id !== cur.id && m.name === name && m.phone_last4 === phone;
+          }) : null;
+          if (dup2) throw new Error("이미 같은 이름과 번호로 등록된 회원이 있어요.");
+          var resNew = await rpcOk("admin_upsert_member", { p_pin: pin, p_name: name, p_phone_last4: phone, p_memo: memo });
+          if (resNew.member && resNew.member.id && resNew.member.id !== cur.id) {
+            await rpcOk("admin_delete_member", { p_pin: pin, p_member_id: cur.id });
+          }
+        } else {
+          await rpcOk("admin_upsert_member", { p_pin: pin, p_name: name, p_phone_last4: phone, p_memo: memo });
+        }
+        await reloadAdminData();
+        closeSheet();
+        showToast(name + " 회원님 정보가 " + (isEdit ? "수정됐어요!" : "등록됐어요!"));
+        renderAll();
+      } catch (e) {
+        showToast(e.message || "회원 정보를 저장하지 못했어요");
+        if (document.body.contains(saveBtn)) setButtonBusy(saveBtn, false);
       }
-      var list = getSavedMembers().filter(function (m) {
-        return m.name !== name && (!isEdit || m.name !== cur.name);
-      });
-      list.push({ id: cur.id, name: name, phoneLast4: phone, memo: memo });
-      setSavedMembers(list);
-      setHiddenMembers(getHiddenMembers().filter(function (n) { return n !== name; }));
-      closeSheet();
-      showToast(name + " 회원님이 등록됐어요!");
-      renderAdminRoster();
     });
 
     actions.appendChild(leftBtn);
     actions.appendChild(saveBtn);
-    document.getElementById("sheetBackdrop").classList.add("open");
+    $("sheetBackdrop").classList.add("open");
   }
 
   function closeSheet() {
-    document.getElementById("sheetBackdrop").classList.remove("open");
+    $("sheetBackdrop").classList.remove("open");
   }
 
-  function syncLayout() {
-    var isMember = state.mode === "member";
-    var isWide = window.innerWidth >= 780;
+  async function boot() {
+    bindEvents();
+    showAuthOverlay("member");
 
-    document.getElementById("modeMember").classList.toggle("active", isMember);
-    document.getElementById("modeAdmin").classList.toggle("active", !isMember);
-    document.getElementById("memberView").classList.toggle("hidden", !isMember);
-    document.getElementById("adminView").classList.toggle("hidden", isMember);
-    document.getElementById("passBanner").classList.toggle("hidden", !isMember);
-    document.getElementById("memberTabbar").classList.toggle("hidden", !isMember || isWide || state.activeMember !== "전체");
+    var storedPin = getStoredAdminPin();
+    var adminLoaded = false;
+    if (storedPin) {
+      try {
+        var data = await rpcOk("admin_load_all", { p_pin: storedPin });
+        state.adminPin = storedPin;
+        applyAdminData(data);
+        adminLoaded = true;
+      } catch (e) {
+        removeStoredAdminPin();
+        state.adminPin = null;
+      }
+    }
 
-    document.getElementById("tabSchedule").classList.toggle("active", state.tab === "schedule");
-    document.getElementById("tabBookings").classList.toggle("active", state.tab === "bookings");
+    var ms = loadMemberSession();
+    var memberLoaded = false;
+    if (ms) {
+      try {
+        await loadMemberPortal(ms);
+        memberLoaded = true;
+      } catch (e) {
+        clearMemberSession();
+        state.memberSession = null;
+        state.memberPortal = null;
+      }
+    }
 
-    if (isMember && !isWide) {
-      document.getElementById("scheduleCol").classList.toggle("hidden", state.tab !== "schedule");
-      document.getElementById("bookingsCol").classList.toggle("hidden", state.tab !== "bookings");
+    if (adminLoaded) state.mode = "admin";
+    else if (memberLoaded) state.mode = "member";
+
+    if (adminLoaded || memberLoaded) {
+      if (state.mode === "member") state.viewMonth = chooseViewMonth(getMemberEntries());
+      hideAuthOverlay();
+      renderAll();
     } else {
-      document.getElementById("scheduleCol").classList.remove("hidden");
-      document.getElementById("bookingsCol").classList.remove("hidden");
+      showAuthOverlay("member");
     }
   }
 
-  function renderAll() {
-    renderMemberSelectBar();
-    renderHeaderStats();
-    renderMemberMonthlySummary();
-    renderDateStrip("dateStrip", state.activeMember);
-    renderMemberDay();
-    renderAllBookingsPanel();
-    renderAdminView();
-    syncLayout();
+  function bindEvents() {
+    $("hardRefreshBtn").addEventListener("click", function () {
+      showToast("최신 화면으로 새로고침 중...");
+      setTimeout(function () {
+        window.location.replace(window.location.pathname + "?r=" + Date.now());
+      }, 150);
+    });
+
+    $("modeMember").addEventListener("click", function () {
+      if (state.memberSession && state.memberPortal) {
+        state.mode = "member";
+        hideAuthOverlay();
+        renderAll();
+      } else {
+        showAuthOverlay("member");
+      }
+    });
+    $("modeAdmin").addEventListener("click", function () {
+      if (state.adminPin && state.adminData) {
+        state.mode = "admin";
+        hideAuthOverlay();
+        renderAll();
+      } else {
+        showAuthOverlay("admin");
+      }
+    });
+
+    $("memberLoginBtn").addEventListener("click", handleMemberLogin);
+    $("adminLoginBtn").addEventListener("click", handleAdminLogin);
+    $("showAdminLoginBtn").addEventListener("click", function () { switchAuthForm("admin"); updateAuthCancel(); });
+    $("showMemberLoginBtn").addEventListener("click", function () { switchAuthForm("member"); updateAuthCancel(); });
+    $("authCancelBtn").addEventListener("click", function () {
+      hideAuthOverlay();
+      renderAll();
+    });
+
+    $("loginPhone").addEventListener("input", function () {
+      this.value = this.value.replace(/[^0-9]/g, "").slice(0, 4);
+    });
+    $("loginPin").addEventListener("input", function () {
+      this.value = this.value.replace(/[^0-9]/g, "").slice(0, 4);
+    });
+    $("loginName").addEventListener("keydown", function (e) { if (e.key === "Enter") $("loginPhone").focus(); });
+    $("loginPhone").addEventListener("keydown", function (e) { if (e.key === "Enter") handleMemberLogin(); });
+    $("loginPin").addEventListener("keydown", function (e) { if (e.key === "Enter") handleAdminLogin(); });
+
+    $("adminLogoutBtn").addEventListener("click", adminLogout);
+
+    $("adminTabDate").addEventListener("click", function () { state.adminTab = "date"; renderAdminView(); });
+    $("adminTabMember").addEventListener("click", function () { state.adminTab = "member"; renderAdminView(); });
+    $("adminTabRoster").addEventListener("click", function () { state.adminTab = "roster"; renderAdminView(); });
+    $("adminTabSales").addEventListener("click", function () { state.adminTab = "sales"; renderAdminView(); });
+    $("addMemberBtn").addEventListener("click", function () { openMemberRosterSheet(null); });
+    $("rosterSearchInput").addEventListener("input", function () { renderAdminRoster(); });
+    $("salesTabList").addEventListener("click", function () { state.salesTab = "list"; renderSalesView(); });
+    $("salesTabMember").addEventListener("click", function () { state.salesTab = "member"; renderSalesView(); });
+    $("addPaymentBtn").addEventListener("click", function () { openPaymentSheet(null); });
+    $("addPaymentBtn2").addEventListener("click", function () { openPaymentSheet(null); });
+    $("bulkAddBtn").addEventListener("click", openBulkSheet);
+    $("addCustomBtn").addEventListener("click", openCustomTimeSheet);
+
+    $("tabSchedule").addEventListener("click", function () {
+      syncLayout();
+    });
+    $("tabBookings").addEventListener("click", function () {
+      syncLayout();
+    });
+
+    $("sheetBackdrop").addEventListener("click", function (e) {
+      if (e.target === this) closeSheet();
+    });
+    window.addEventListener("resize", function () {
+      if (state.mode === "member" || state.mode === "admin") syncLayout();
+    });
   }
 
-  document.getElementById("hardRefreshBtn").addEventListener("click", function () {
-    showToast("최신 화면으로 새로고침 중...");
-    setTimeout(function () {
-      window.location.replace(window.location.pathname + "?r=" + Date.now());
-    }, 150);
-  });
-  document.getElementById("modeMember").addEventListener("click", function () {
-    state.mode = "member";
-    syncLayout();
-  });
-  document.getElementById("modeAdmin").addEventListener("click", function () {
-    state.mode = "admin";
-    renderAdminView();
-    syncLayout();
-  });
-  document.getElementById("adminTabDate").addEventListener("click", function () {
-    state.adminTab = "date";
-    renderAdminView();
-  });
-  document.getElementById("adminTabMember").addEventListener("click", function () {
-    state.adminTab = "member";
-    renderAdminView();
-  });
-  document.getElementById("adminTabRoster").addEventListener("click", function () {
-    state.adminTab = "roster";
-    renderAdminView();
-  });
-  document.getElementById("addMemberBtn").addEventListener("click", function () {
-    openMemberRosterSheet(null);
-  });
-  document.getElementById("rosterSearchInput").addEventListener("input", function () {
-    renderAdminRoster();
-  });
-  document.getElementById("adminTabSales").addEventListener("click", function () {
-    state.adminTab = "sales";
-    renderAdminView();
-  });
-  document.getElementById("salesTabList").addEventListener("click", function () {
-    state.salesTab = "list";
-    renderSalesView();
-  });
-  document.getElementById("salesTabMember").addEventListener("click", function () {
-    state.salesTab = "member";
-    renderSalesView();
-  });
-  document.getElementById("addPaymentBtn").addEventListener("click", function () { openPaymentSheet(null); });
-  document.getElementById("addPaymentBtn2").addEventListener("click", function () { openPaymentSheet(null); });
-  document.getElementById("bulkAddBtn").addEventListener("click", openBulkSheet);
-  document.getElementById("addCustomBtn").addEventListener("click", openCustomTimeSheet);
-  document.querySelectorAll("#previewPassTabs .pass-tab").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var n = parseInt(btn.getAttribute("data-pass"), 10);
-      setSelectedPass(n);
-      showToast(n + "회권으로 전환됐어요");
-      renderHeaderStats();
-    });
-  });
-  document.getElementById("tabSchedule").addEventListener("click", function () {
-    state.tab = "schedule";
-    syncLayout();
-  });
-  document.getElementById("tabBookings").addEventListener("click", function () {
-    state.tab = "bookings";
-    syncLayout();
-  });
-  document.getElementById("sheetBackdrop").addEventListener("click", function (e) {
-    if (e.target === this) closeSheet();
-  });
-  window.addEventListener("resize", syncLayout);
-
-  renderAll();
+  boot();
 })();
+
 </script>
 </body>
 </html>
