@@ -2663,7 +2663,9 @@
       var expEl = $("passExpiry");
       if (expEl) {
         if (active.expires_at) {
-          expEl.textContent = "유효기간 " + String(active.expires_at).replace(/-/g, ".") + "까지";
+          var sTxt = String(active.date || "").replace(/-/g, ".");
+          var eTxt = String(active.expires_at).replace(/-/g, ".");
+          expEl.textContent = sTxt ? ("유효기간 " + sTxt + " ~ " + eTxt) : ("유효기간 ~ " + eTxt);
           expEl.classList.remove("hidden");
         } else {
           expEl.textContent = "";
@@ -3671,9 +3673,9 @@
       '</div>' +
       '<div class="detail-grid">' +
         '<div class="field" style="margin:0;min-width:0;"><label for="payAmount">결제 금액 (원)</label><input id="payAmount" type="number" inputmode="numeric" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;" value="' + (parseInt(cur.amount, 10) || 0) + '"></div>' +
-        '<div class="field" style="margin:0;min-width:0;"><label for="payDate">결제일</label><input id="payDate" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;" value="' + escapeHtml(cur.paid_at) + '"></div>' +
+        '<div class="field" style="margin:0;min-width:0;"><label for="payDate">시작일 (결제일)</label><input id="payDate" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(cur.paid_at) + '"></div>' +
       '</div>' +
-      '<div class="field"><label for="payExpires">유효기간 (선택 · 비워 두면 회원 화면에 안 보여요)</label><input id="payExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;" value="' + escapeHtml(cur.expires_at || "") + '"></div>' +
+      '<div class="field"><label for="payExpires">종료일 (유효기간 · 선택 · 비워 두면 회원 화면에 안 보여요)</label><input id="payExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:15px;" value="' + escapeHtml(cur.expires_at || "") + '"></div>' +
       '<div class="field"><label for="payMemo">메모 (선택)</label><input id="payMemo" type="text" placeholder="예: 재등록 할인 적용" value="' + escapeHtml(cur.memo || "") + '"></div>' +
       '<div class="field"><label for="payPhoto">사진 첨부 (영수증·이체 확인 등, 선택)</label>' +
         '<input id="payPhoto" type="file" accept="image/*" style="width:100%;font-size:13px;padding:8px 0;">' +
@@ -3858,7 +3860,9 @@
       card.className = "member-group-card";
       card.style.cursor = "pointer";
       var latestMemPass = state.adminData ? state.adminData.passes.filter(function (p) { return p.member_id === m.id; })[0] : null;
-      var expMeta = (latestMemPass && latestMemPass.expires_at) ? (' · 유효기간 ~' + String(latestMemPass.expires_at).replace(/-/g, ".")) : '';
+      var expMeta = (latestMemPass && latestMemPass.expires_at)
+        ? (' · ' + String(latestMemPass.paid_at || "").replace(/-/g, ".") + ' ~ ' + String(latestMemPass.expires_at).replace(/-/g, "."))
+        : '';
       card.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
           '<div>' +
@@ -3895,7 +3899,15 @@
       ? (state.adminData.passes.filter(function (p) { return p.member_id === cur.id; })[0] || null)
       : null;
     var expiryFieldHtml = latestPass
-      ? '<div class="field"><label for="rosterExpires">수강권 유효기간 (선택 · 비워 두면 회원 화면에 안 보여요)</label><input id="rosterExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;" value="' + escapeHtml(latestPass.expires_at || "") + '"></div>'
+      ? '<div class="detail-grid">' +
+          '<div class="field" style="margin:0;min-width:0;"><label for="rosterStart">시작일</label><input id="rosterStart" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:14px;" value="' + escapeHtml(latestPass.paid_at || "") + '"></div>' +
+          '<div class="field" style="margin:0;min-width:0;"><label for="rosterExpires">종료일 (선택)</label><input id="rosterExpires" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:46px;font-size:14px;" value="' + escapeHtml(latestPass.expires_at || "") + '"></div>' +
+        '</div>' +
+        '<div style="font-size:12px;color:#8D6E7B;margin:-6px 0 12px 2px;">' +
+          (latestPass.expires_at
+            ? ('현재 저장됨: ' + escapeHtml(String(latestPass.paid_at || "").replace(/-/g, ".")) + ' ~ ' + escapeHtml(String(latestPass.expires_at).replace(/-/g, ".")))
+            : '종료일을 비워 두면 회원 화면에 유효기간이 표시되지 않아요.') +
+        '</div>'
       : '';
 
     $("sheetBody").innerHTML =
@@ -3969,17 +3981,20 @@
           await rpcOk("admin_upsert_member", { p_pin: pin, p_name: name, p_phone_last4: phone, p_memo: memo });
         }
         var expEl = $("rosterExpires");
+        var startEl = $("rosterStart");
         if (latestPass && expEl) {
+          var newStart = (startEl && startEl.value ? startEl.value : latestPass.paid_at).trim();
           var newExp = (expEl.value || "").trim();
+          var oldStart = (latestPass.paid_at || "").trim();
           var oldExp = (latestPass.expires_at || "").trim();
-          if (newExp !== oldExp) {
+          if (newStart !== oldStart || newExp !== oldExp) {
             await rpcOk("admin_add_pass", {
               p_pin: pin,
               p_member_id: latestPass.member_id,
               p_total_sessions: parseInt(latestPass.total_sessions, 10) || 10,
               p_amount: parseInt(latestPass.amount, 10) || 0,
               p_method: latestPass.method || "카드",
-              p_paid_at: latestPass.paid_at,
+              p_paid_at: newStart,
               p_memo: latestPass.memo || "",
               p_photo: latestPass.photo || "",
               p_expires_at: newExp || null
