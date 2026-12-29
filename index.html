@@ -2497,20 +2497,28 @@
     showAuthOverlay("member");
   }
 
-  function adminLogout() {
+  async function adminLogout() {
     removeStoredAdminPin();
     state.adminPin = null;
     state.adminData = null;
     closeSheet();
-    if (state.memberSession && state.memberPortal) {
-      state.mode = "member";
-      hideAuthOverlay();
-      renderAll();
-      showToast("로그아웃됐어요");
-    } else {
-      state.mode = "member";
-      showAuthOverlay("member");
+    if (state.memberSession) {
+      try {
+        await loadMemberPortal(state.memberSession);
+        state.mode = "member";
+        state.viewMonth = chooseViewMonth(getMemberEntries());
+        hideAuthOverlay();
+        renderAll();
+        showToast("로그아웃됐어요");
+        return;
+      } catch (e) {
+        clearMemberSession();
+        state.memberSession = null;
+        state.memberPortal = null;
+      }
     }
+    state.mode = "member";
+    showAuthOverlay("member");
   }
 
   function syncLayout() {
@@ -3957,11 +3965,20 @@
       }, 150);
     });
 
-    $("modeMember").addEventListener("click", function () {
-      if (state.memberSession && state.memberPortal) {
-        state.mode = "member";
-        hideAuthOverlay();
-        renderAll();
+    $("modeMember").addEventListener("click", async function () {
+      if (state.memberSession) {
+        try {
+          await loadMemberPortal(state.memberSession);
+          state.mode = "member";
+          state.viewMonth = chooseViewMonth(getMemberEntries());
+          hideAuthOverlay();
+          renderAll();
+        } catch (e) {
+          clearMemberSession();
+          state.memberSession = null;
+          state.memberPortal = null;
+          showAuthOverlay("member");
+        }
       } else {
         showAuthOverlay("member");
       }
