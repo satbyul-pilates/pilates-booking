@@ -3972,7 +3972,8 @@
             '<span style="font-size:12px;font-weight:700;color:#7A4458;">수강권 정지 (누르면 연장일 자동 증가)</span>' +
             '<button id="rosterPauseClear" type="button" style="border:none;background:#FFF0F5;color:#EA648C;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;">× 정지 지우기</button>' +
           '</div>' +
-          '<input id="rosterPauseStart" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:42px;font-size:14px;margin-bottom:8px;padding:8px 12px;border:1px solid #F2D6E0;border-radius:12px;background:#fff;color:#3A2630;" value="' + idFromDate(new Date()) + '">' +
+          '<label for="rosterPauseStart" style="display:block;font-size:11px;font-weight:700;color:#8D6E7B;margin:0 0 4px 2px;">정지 시작일 (눌러서 원하는 날짜 선택)</label>' +
+          '<input id="rosterPauseStart" type="date" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;min-height:44px;font-size:15px;font-weight:600;margin-bottom:8px;padding:8px 12px;border:1.5px solid #F2BFD0;border-radius:12px;background:#fff;color:#3A2630;-webkit-appearance:auto;appearance:auto;" value="' + idFromDate(new Date()) + '">' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
             '<button class="roster-pause-btn" data-label="1주" data-d="7" data-m="0" type="button" style="flex:1;min-width:60px;border:1px solid #F7C7D6;background:#fff;color:#D64974;font-size:12px;font-weight:700;padding:8px 6px;border-radius:10px;cursor:pointer;">1주 정지</button>' +
             '<button class="roster-pause-btn" data-label="2주" data-d="14" data-m="0" type="button" style="flex:1;min-width:60px;border:1px solid #F7C7D6;background:#fff;color:#D64974;font-size:12px;font-weight:700;padding:8px 6px;border-radius:10px;cursor:pointer;">2주 정지</button>' +
@@ -4009,6 +4010,20 @@
       });
     });
     var rosterExtClearBtn = $("rosterExtendedClear");
+    var rosterPauseStartEl = $("rosterPauseStart");
+    if (rosterPauseStartEl) {
+      var updatePauseStartHint = function () {
+        var pp = $("rosterPausePreview");
+        var pn = $("rosterPauseNote");
+        var v = (rosterPauseStartEl.value || "").trim();
+        if (!v || !pp) return;
+        var existing = (pn && pn.value ? pn.value.trim() : "");
+        var msg = "선택한 시작일: " + v.replace(/-/g, ".") + " · 아래 1주~1달 정지 버튼을 눌러 주세요.";
+        pp.textContent = existing ? (existing + " / " + msg) : msg;
+      };
+      rosterPauseStartEl.addEventListener("change", updatePauseStartHint);
+      rosterPauseStartEl.addEventListener("input", updatePauseStartHint);
+    }
     document.querySelectorAll(".roster-pause-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var ps = $("rosterPauseStart");
