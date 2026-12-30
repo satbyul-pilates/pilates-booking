@@ -2694,8 +2694,20 @@
         if (active.pause_note) {
           expLines.push(String(active.pause_note));
         }
-        if (active.extended_until) {
-          expLines.push("연장 ~ " + String(active.extended_until).replace(/-/g, "."));
+        var shownExtended = active.extended_until || "";
+        if (!shownExtended && active.expires_at && active.pause_note) {
+          var pm = String(active.pause_note).match(/정지\s*(\d+)\s*(주|달)/);
+          if (pm) {
+            var pNum = parseInt(pm[1], 10) || 0;
+            shownExtended = pm[2] === "달"
+              ? shiftIsoDate(active.expires_at, 0, pNum)
+              : shiftIsoDate(active.expires_at, pNum * 7, 0);
+          }
+        }
+        if (shownExtended) {
+          var startTxt2 = String(active.date || "").replace(/-/g, ".");
+          var extTxt = String(shownExtended).replace(/-/g, ".");
+          expLines.push(startTxt2 ? ("변경 후 " + startTxt2 + " ~ " + extTxt) : ("변경 후 ~ " + extTxt));
         }
         if (expLines.length) {
           expEl.innerHTML = expLines.map(function (ln, i) {
@@ -3925,8 +3937,18 @@
       if (latestMemPass && latestMemPass.pause_note) {
         expMeta += ' · ' + String(latestMemPass.pause_note);
       }
-      if (latestMemPass && latestMemPass.extended_until) {
-        expMeta += ' (연장 ~' + String(latestMemPass.extended_until).replace(/-/g, ".") + ')';
+      var listExt = (latestMemPass && latestMemPass.extended_until) || "";
+      if (!listExt && latestMemPass && latestMemPass.expires_at && latestMemPass.pause_note) {
+        var lpm = String(latestMemPass.pause_note).match(/정지\s*(\d+)\s*(주|달)/);
+        if (lpm) {
+          var lpNum = parseInt(lpm[1], 10) || 0;
+          listExt = lpm[2] === "달"
+            ? shiftIsoDate(latestMemPass.expires_at, 0, lpNum)
+            : shiftIsoDate(latestMemPass.expires_at, lpNum * 7, 0);
+        }
+      }
+      if (listExt) {
+        expMeta += ' (변경 후 ~' + String(listExt).replace(/-/g, ".") + ')';
       }
       card.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
@@ -4041,12 +4063,16 @@
         var curNotes = (pn && pn.value ? pn.value.trim() : "");
         var nextNotes = curNotes ? (curNotes + " · " + noteText) : noteText;
         if (pn) pn.value = nextNotes;
-        if (pp) pp.textContent = nextNotes;
         if (rx) {
           var base = (rx.value || (re && re.value) || (rs && rs.value) || "").trim();
           var nextExt = shiftIsoDate(base, dAdd, mAdd);
           rx.value = nextExt;
-          if ($("rosterExpiresNote")) $("rosterExpiresNote").textContent = "정지 자동 연장: ~ " + nextExt.replace(/-/g, ".") + " · 수정 저장을 눌러 주세요.";
+          var sDisp = (rs && rs.value ? rs.value.trim() : "").replace(/-/g, ".");
+          var extDisp = sDisp ? (sDisp + " ~ " + nextExt.replace(/-/g, ".")) : ("~ " + nextExt.replace(/-/g, "."));
+          if (pp) pp.textContent = nextNotes + " → 변경 후 " + extDisp;
+          if ($("rosterExpiresNote")) $("rosterExpiresNote").textContent = "정지 자동 연장: 변경 후 " + extDisp + " · 수정 저장을 눌러 주세요.";
+        } else if (pp) {
+          pp.textContent = nextNotes;
         }
       });
     });
