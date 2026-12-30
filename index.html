@@ -2707,7 +2707,7 @@
         if (shownExtended) {
           var startTxt2 = String(active.date || "").replace(/-/g, ".");
           var extTxt = String(shownExtended).replace(/-/g, ".");
-          expLines.push(startTxt2 ? ("변경 후 " + startTxt2 + " ~ " + extTxt) : ("변경 후 ~ " + extTxt));
+          expLines.push(startTxt2 ? ("연장 " + startTxt2 + " ~ " + extTxt) : ("연장 ~ " + extTxt));
         }
         if (expLines.length) {
           expEl.innerHTML = expLines.map(function (ln, i) {
@@ -3948,7 +3948,7 @@
         }
       }
       if (listExt) {
-        expMeta += ' (변경 후 ~' + String(listExt).replace(/-/g, ".") + ')';
+        expMeta += ' (연장 ~' + String(listExt).replace(/-/g, ".") + ')';
       }
       card.innerHTML =
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
@@ -4076,8 +4076,8 @@
           rx.value = nextExt;
           var sDisp = (rs && rs.value ? rs.value.trim() : "").replace(/-/g, ".");
           var extDisp = sDisp ? (sDisp + " ~ " + nextExt.replace(/-/g, ".")) : ("~ " + nextExt.replace(/-/g, "."));
-          if (pp) pp.textContent = noteText + " → 변경 후 " + extDisp;
-          if ($("rosterExpiresNote")) $("rosterExpiresNote").textContent = "정지 자동 연장: 변경 후 " + extDisp + " · 수정 저장을 눌러 주세요.";
+          if (pp) pp.textContent = noteText + " → 연장 " + extDisp;
+          if ($("rosterExpiresNote")) $("rosterExpiresNote").textContent = "정지 자동 연장: 연장 " + extDisp + " · 수정 저장을 눌러 주세요.";
           return;
         }
       }
