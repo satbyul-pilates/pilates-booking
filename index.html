@@ -3031,14 +3031,15 @@
     var monthTotal = 0;
     var monthDone = 0;
     allEntries.forEach(function (e) {
-      if (!e.date || e.date.slice(0, 7) !== ym) return;
+      var ed = e.slot ? e.slot.date : "";
+      if (!ed || ed.slice(0, 7) !== ym) return;
       monthTotal++;
       if (e.status === "attended" || e.status === "noshow") monthDone++;
-      if (!byDate[e.date]) byDate[e.date] = [];
-      byDate[e.date].push(e);
+      if (!byDate[ed]) byDate[ed] = [];
+      byDate[ed].push(e);
     });
     Object.keys(byDate).forEach(function (dk) {
-      byDate[dk].sort(function (a, b) { return String(a.time || "").localeCompare(String(b.time || "")); });
+      byDate[dk].sort(function (a, b) { return String((a.slot && a.slot.time) || "").localeCompare(String((b.slot && b.slot.time) || "")); });
     });
     var activeDays = Object.keys(byDate).length;
 
@@ -3130,15 +3131,15 @@
     }
     selectedList.forEach(function (entry) {
       var sm = statusMeta(entry.status);
-      var slot = { date: entry.date, time: entry.time, dur: entry.dur || "50분", custom: !!entry.custom };
+      var slot = entry.slot;
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "class-card is-booked";
       btn.innerHTML =
-        '<div class="time-col"><div class="start">' + escapeHtml(entry.time) + '</div><div class="dur">' + escapeHtml(entry.dur || "50분") + '</div></div>' +
+        '<div class="time-col"><div class="start">' + escapeHtml(slot.time) + '</div><div class="dur">' + escapeHtml(slot.dur || "50분") + '</div></div>' +
         '<div class="info-col">' +
           '<div class="class-title">' + escapeHtml(entry.member) + ' 회원님</div>' +
-          '<div class="class-meta">' + (entry.memo ? escapeHtml(entry.memo) : '1:1 개인레슨') + (entry.custom ? ' · 30분 추가' : '') + '</div>' +
+          '<div class="class-meta">' + (entry.memo ? escapeHtml(entry.memo) : '1:1 개인레슨') + (slot.custom ? ' · 30분 추가' : '') + '</div>' +
         '</div>' +
         '<span class="status-badge ' + sm.badge + '">' + (entry.status === "scheduled" ? "예정" : sm.label) + '</span>';
       btn.addEventListener("click", function () { openAdminSheet(slot); });
