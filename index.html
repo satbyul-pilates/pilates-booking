@@ -712,11 +712,11 @@
   }
 
   .admin-cal-cell {
-    min-height: 60px;
+    min-height: 78px;
     border-radius: 10px;
     border: 1px solid var(--line);
     background: var(--surface);
-    padding: 4px 2px 3px;
+    padding: 4px 2px 4px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -3063,12 +3063,12 @@
       if (ds === state.date) cls += " is-selected";
       var namesHtml = "";
       if (list.length > 0) {
-        var shown = list.slice(0, 2);
+        var shown = list.slice(0, 4);
         namesHtml = '<div class="ac-names">' +
           shown.map(function (item) {
             return '<span class="ac-name">' + escapeHtml(item.member || "") + '</span>';
           }).join("") +
-          (list.length > 2 ? '<span class="ac-more">+' + (list.length - 2) + '</span>' : '') +
+          (list.length > 4 ? '<span class="ac-more">+' + (list.length - 4) + '</span>' : '') +
         '</div>';
       }
       cellsHtml +=
