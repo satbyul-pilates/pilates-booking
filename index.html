@@ -627,21 +627,177 @@
   }
 
   .sub-switch {
-    display: inline-flex;
+    display: flex;
+    width: 100%;
     background: var(--surface-2);
     border: 1px solid var(--line);
     border-radius: 999px;
     padding: 3px;
+    gap: 2px;
     margin-bottom: 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .sub-btn {
+    flex: 1 1 auto;
     min-height: 36px;
-    padding: 0 14px;
+    padding: 0 9px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .admin-cal-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 10px 12px;
+    margin-bottom: 14px;
+  }
+
+  .admin-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+
+  .admin-cal-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .admin-cal-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cal-nav-btn {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .admin-cal-dow {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+
+  .admin-cal-dow .sun { color: #d9534f; }
+  .admin-cal-dow .sat { color: #3b6fd8; }
+
+  .admin-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .admin-cal-cell {
+    min-height: 60px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 4px 2px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    min-width: 0;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .admin-cal-cell.is-blank {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .admin-cal-cell.has-items {
+    background: #fff6f8;
+    border-color: #f3c8d4;
+  }
+
+  .admin-cal-cell.is-today {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+
+  .admin-cal-cell.is-selected {
+    background: var(--accent-soft, #ffe5ec);
+    border-color: var(--accent);
+  }
+
+  .admin-cal-cell .ac-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .admin-cal-cell .ac-day {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .admin-cal-cell.is-sun .ac-day { color: #d9534f; }
+  .admin-cal-cell.is-sat .ac-day { color: #3b6fd8; }
+
+  .admin-cal-cell .ac-cnt {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 999px;
+    padding: 0 4px;
+    line-height: 13px;
+  }
+
+  .admin-cal-cell .ac-names {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .admin-cal-cell .ac-name {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #6b3b49;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .admin-cal-cell .ac-more {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.1;
   }
 
   .sub-btn.active {
@@ -1689,6 +1845,7 @@
     </div>
     <div class="sub-switch" role="tablist" aria-label="관리자 보기 전환">
       <button class="sub-btn active" id="adminTabDate" type="button">날짜별</button>
+      <button class="sub-btn" id="adminTabMonth" type="button">월별</button>
       <button class="sub-btn" id="adminTabMember" type="button">회원별</button>
       <button class="sub-btn" id="adminTabRoster" type="button">회원등록</button>
       <button class="sub-btn" id="adminTabSales" type="button">매출관리</button>
@@ -1705,6 +1862,16 @@
         </div>
       </div>
       <div class="class-list" id="adminClassList"></div>
+    </div>
+
+    <div id="adminMonthSection" class="hidden">
+      <div class="kpi-grid" id="adminMonthKpis"></div>
+      <div class="admin-cal-card" id="adminMonthCalendar"></div>
+      <div class="section-head">
+        <h2 id="adminMonthDayLabel">선택한 날짜 예약</h2>
+        <button class="add-custom-btn secondary" id="adminMonthJumpBtn" type="button">시간표에서 추가 →</button>
+      </div>
+      <div class="class-list" id="adminMonthDayList"></div>
     </div>
 
     <div id="adminMemberSection" class="hidden">
@@ -1897,6 +2064,7 @@
   var state = {
     mode: "member",
     adminTab: "date",
+    adminMonth: TODAY_ID.slice(0, 7),
     date: TODAY_ID,
     activePassId: "",
     viewMonth: TODAY_ID.slice(0, 7),
@@ -2818,18 +2986,164 @@
   function renderAdminView() {
     if (!state.adminData) return;
     $("adminTabDate").classList.toggle("active", state.adminTab === "date");
+    $("adminTabMonth").classList.toggle("active", state.adminTab === "month");
     $("adminTabMember").classList.toggle("active", state.adminTab === "member");
     $("adminTabRoster").classList.toggle("active", state.adminTab === "roster");
     $("adminTabSales").classList.toggle("active", state.adminTab === "sales");
     $("adminDateSection").classList.toggle("hidden", state.adminTab !== "date");
+    $("adminMonthSection").classList.toggle("hidden", state.adminTab !== "month");
     $("adminMemberSection").classList.toggle("hidden", state.adminTab !== "member");
     $("adminRosterSection").classList.toggle("hidden", state.adminTab !== "roster");
     $("adminSalesSection").classList.toggle("hidden", state.adminTab !== "sales");
 
+    if (state.adminTab === "month") { renderAdminMonthTab(); return; }
     if (state.adminTab === "member") { renderAdminMemberGroups(); return; }
     if (state.adminTab === "roster") { renderAdminRoster(); return; }
     if (state.adminTab === "sales") { renderSalesView(); return; }
     renderAdminDateTab();
+  }
+
+  function shiftYearMonth(ym, delta) {
+    var parts = String(ym || TODAY_ID.slice(0, 7)).split("-");
+    var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1 + delta, 1);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+  }
+
+  function formatAdminDayLabel(ds) {
+    var dows = ["일", "월", "화", "수", "목", "금", "토"];
+    var p = String(ds || "").split("-");
+    if (p.length !== 3) return ds || "";
+    var dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    return parseInt(p[1], 10) + "월 " + parseInt(p[2], 10) + "일 (" + dows[dt.getDay()] + ")";
+  }
+
+  function renderAdminMonthTab() {
+    var ym = state.adminMonth || (state.date ? state.date.slice(0, 7) : TODAY_ID.slice(0, 7));
+    state.adminMonth = ym;
+    var parts = ym.split("-");
+    var year = parseInt(parts[0], 10);
+    var month = parseInt(parts[1], 10);
+    var firstDow = new Date(year, month - 1, 1).getDay();
+    var daysInMonth = new Date(year, month, 0).getDate();
+
+    var allEntries = getAdminEntries();
+    var byDate = {};
+    var monthTotal = 0;
+    var monthDone = 0;
+    allEntries.forEach(function (e) {
+      if (!e.date || e.date.slice(0, 7) !== ym) return;
+      monthTotal++;
+      if (e.status === "attended" || e.status === "noshow") monthDone++;
+      if (!byDate[e.date]) byDate[e.date] = [];
+      byDate[e.date].push(e);
+    });
+    Object.keys(byDate).forEach(function (dk) {
+      byDate[dk].sort(function (a, b) { return String(a.time || "").localeCompare(String(b.time || "")); });
+    });
+    var activeDays = Object.keys(byDate).length;
+
+    $("adminMonthKpis").innerHTML =
+      '<div class="kpi"><div class="k-label">이달 예약</div><div class="k-val">' + monthTotal + '건</div></div>' +
+      '<div class="kpi"><div class="k-label">수업 있는 날</div><div class="k-val">' + activeDays + '일</div></div>' +
+      '<div class="kpi"><div class="k-label">출석·노쇼</div><div class="k-val">' + monthDone + '건</div></div>';
+
+    var cellsHtml = "";
+    for (var b = 0; b < firstDow; b++) {
+      cellsHtml += '<div class="admin-cal-cell is-blank"></div>';
+    }
+    for (var day = 1; day <= daysInMonth; day++) {
+      var ds = ym + "-" + pad2(day);
+      var dow = new Date(year, month - 1, day).getDay();
+      var list = byDate[ds] || [];
+      var cls = "admin-cal-cell";
+      if (dow === 0) cls += " is-sun";
+      if (dow === 6) cls += " is-sat";
+      if (list.length > 0) cls += " has-items";
+      if (ds === TODAY_ID) cls += " is-today";
+      if (ds === state.date) cls += " is-selected";
+      var namesHtml = "";
+      if (list.length > 0) {
+        var shown = list.slice(0, 2);
+        namesHtml = '<div class="ac-names">' +
+          shown.map(function (item) {
+            return '<span class="ac-name">' + escapeHtml(item.member || "") + '</span>';
+          }).join("") +
+          (list.length > 2 ? '<span class="ac-more">+' + (list.length - 2) + '</span>' : '') +
+        '</div>';
+      }
+      cellsHtml +=
+        '<button type="button" class="' + cls + '" data-date="' + ds + '">' +
+          '<span class="ac-top">' +
+            '<span class="ac-day">' + day + '</span>' +
+            (list.length > 0 ? '<span class="ac-cnt">' + list.length + '</span>' : '') +
+          '</span>' +
+          namesHtml +
+        '</button>';
+    }
+
+    var calBox = $("adminMonthCalendar");
+    calBox.innerHTML =
+      '<div class="admin-cal-head">' +
+        '<div class="admin-cal-title">' + year + '년 ' + month + '월 전체 예약</div>' +
+        '<div class="admin-cal-nav">' +
+          '<button type="button" class="cal-nav-btn" id="adminCalPrev" aria-label="이전 달">‹</button>' +
+          '<button type="button" class="cal-nav-btn" id="adminCalToday">오늘</button>' +
+          '<button type="button" class="cal-nav-btn" id="adminCalNext" aria-label="다음 달">›</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="admin-cal-dow">' +
+        '<span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>' +
+      '</div>' +
+      '<div class="admin-cal-grid">' + cellsHtml + '</div>';
+
+    $("adminCalPrev").addEventListener("click", function () {
+      state.adminMonth = shiftYearMonth(state.adminMonth, -1);
+      renderAdminMonthTab();
+    });
+    $("adminCalNext").addEventListener("click", function () {
+      state.adminMonth = shiftYearMonth(state.adminMonth, 1);
+      renderAdminMonthTab();
+    });
+    $("adminCalToday").addEventListener("click", function () {
+      state.adminMonth = TODAY_ID.slice(0, 7);
+      state.date = TODAY_ID;
+      renderAdminMonthTab();
+    });
+    calBox.querySelectorAll(".admin-cal-cell[data-date]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.date = btn.getAttribute("data-date");
+        renderAdminMonthTab();
+      });
+    });
+
+    if (!state.date || state.date.slice(0, 7) !== ym) {
+      var firstBooked = Object.keys(byDate).sort()[0];
+      state.date = firstBooked || (ym + "-01");
+    }
+    var selectedList = byDate[state.date] || [];
+    $("adminMonthDayLabel").textContent = formatAdminDayLabel(state.date) + " 예약 (" + selectedList.length + "건)";
+    var dayBox = $("adminMonthDayList");
+    dayBox.innerHTML = "";
+    if (selectedList.length === 0) {
+      dayBox.innerHTML = '<div class="empty">이 날짜에는 아직 예약이 없어요.<br>오른쪽 위 <strong>시간표에서 추가 →</strong>를 눌러 등록할 수 있어요.</div>';
+      return;
+    }
+    selectedList.forEach(function (entry) {
+      var sm = statusMeta(entry.status);
+      var slot = { date: entry.date, time: entry.time, dur: entry.dur || "50분", custom: !!entry.custom };
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "class-card is-booked";
+      btn.innerHTML =
+        '<div class="time-col"><div class="start">' + escapeHtml(entry.time) + '</div><div class="dur">' + escapeHtml(entry.dur || "50분") + '</div></div>' +
+        '<div class="info-col">' +
+          '<div class="class-title">' + escapeHtml(entry.member) + ' 회원님</div>' +
+          '<div class="class-meta">' + (entry.memo ? escapeHtml(entry.memo) : '1:1 개인레슨') + (entry.custom ? ' · 30분 추가' : '') + '</div>' +
+        '</div>' +
+        '<span class="status-badge ' + sm.badge + '">' + (entry.status === "scheduled" ? "예정" : sm.label) + '</span>';
+      btn.addEventListener("click", function () { openAdminSheet(slot); });
+      dayBox.appendChild(btn);
+    });
   }
 
   function renderAdminDateStrip() {
@@ -4334,6 +4648,8 @@
     $("adminLogoutBtn").addEventListener("click", adminLogout);
 
     $("adminTabDate").addEventListener("click", function () { state.adminTab = "date"; renderAdminView(); });
+    $("adminTabMonth").addEventListener("click", function () { state.adminTab = "month"; state.adminMonth = state.date ? state.date.slice(0, 7) : TODAY_ID.slice(0, 7); renderAdminView(); });
+    $("adminMonthJumpBtn").addEventListener("click", function () { state.adminTab = "date"; renderAdminView(); });
     $("adminTabMember").addEventListener("click", function () { state.adminTab = "member"; renderAdminView(); });
     $("adminTabRoster").addEventListener("click", function () { state.adminTab = "roster"; renderAdminView(); });
     $("adminTabSales").addEventListener("click", function () { state.adminTab = "sales"; renderAdminView(); });
