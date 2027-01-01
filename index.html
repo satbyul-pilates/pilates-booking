@@ -955,6 +955,29 @@
     text-overflow: ellipsis;
   }
 
+  .wg-cell-30m {
+    color: #c24472;
+    font-weight: 800;
+    margin-right: 3px;
+  }
+
+  .wg-cell-stack {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wg-cell-stack .wg-cell-btn {
+    min-height: 26px;
+    font-size: 11px;
+    padding: 3px 3px;
+  }
+
+  .wg-cell-stack .wg-cell-btn + .wg-cell-btn {
+    border-top: 1px dashed #e6cfd6;
+  }
+
   .sub-btn.active {
     background: var(--surface);
     color: var(--accent);
@@ -3364,8 +3387,16 @@
       weekTotal++;
       if (e.status === "attended" || e.status === "noshow") weekDone++;
       activeDayMap[ds] = true;
-      timeSet[ts] = true;
-      cellMap[ds + "_" + ts] = e;
+      var hourKey = String(ts).slice(0, 2) + ":00";
+      timeSet[hourKey] = true;
+      var mapKey = ds + "_" + hourKey;
+      if (!cellMap[mapKey]) cellMap[mapKey] = [];
+      cellMap[mapKey].push(e);
+    });
+    Object.keys(cellMap).forEach(function (k) {
+      cellMap[k].sort(function (a, b) {
+        return String((a.slot && a.slot.time) || "").localeCompare(String((b.slot && b.slot.time) || ""));
+      });
     });
 
     var times = Object.keys(timeSet).sort();
@@ -3390,15 +3421,21 @@
       tbody += '<tr><td class="wg-time">' + escapeHtml(ts) + '</td>';
       weekDates.forEach(function (ds) {
         var key = ds + "_" + ts;
-        var e = cellMap[key];
-        if (e) {
-          var cls = "wg-cell-btn is-booked";
-          if (e.status === "attended") cls += " is-attended";
-          else if (e.status === "noshow") cls += " is-noshow";
-          var memoHtml = e.memo ? '<span class="wg-cell-memo">' + escapeHtml(e.memo) + '</span>' : '';
-          tbody += '<td class="wg-cell"><button type="button" class="' + cls + '" data-ds="' + ds + '" data-ts="' + escapeHtml(ts) + '">' + memoHtml + '<span>' + escapeHtml(e.member) + '</span></button></td>';
+        var list = cellMap[key] || [];
+        if (list.length > 0) {
+          var inner = list.map(function (e, idx) {
+            var realTime = (e.slot && e.slot.time) ? e.slot.time : ts;
+            var isHalf = String(realTime).slice(3, 5) === "30";
+            var cls = "wg-cell-btn is-booked";
+            if (e.status === "attended") cls += " is-attended";
+            else if (e.status === "noshow") cls += " is-noshow";
+            var memoHtml = e.memo ? '<span class="wg-cell-memo">' + escapeHtml(e.memo) + '</span>' : '';
+            var labelHtml = (isHalf ? '<span class="wg-cell-30m">30분</span>' : '') + escapeHtml(e.member);
+            return '<button type="button" class="' + cls + '" data-ds="' + ds + '" data-hour="' + escapeHtml(ts) + '" data-idx="' + idx + '">' + memoHtml + '<span>' + labelHtml + '</span></button>';
+          }).join("");
+          tbody += '<td class="wg-cell">' + (list.length > 1 ? '<div class="wg-cell-stack">' + inner + '</div>' : inner) + '</td>';
         } else {
-          tbody += '<td class="wg-cell"><button type="button" class="wg-cell-btn" data-ds="' + ds + '" data-ts="' + escapeHtml(ts) + '"></button></td>';
+          tbody += '<td class="wg-cell"><button type="button" class="wg-cell-btn" data-ds="' + ds + '" data-hour="' + escapeHtml(ts) + '" data-ts="' + escapeHtml(ts) + '"></button></td>';
         }
       });
       tbody += '</tr>';
@@ -3451,14 +3488,19 @@
     calBox.querySelectorAll(".wg-cell-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var ds = btn.getAttribute("data-ds");
-        var ts = btn.getAttribute("data-ts");
+        var hourKey = btn.getAttribute("data-hour");
+        var idxAttr = btn.getAttribute("data-idx");
         state.date = ds;
-        var existing = cellMap[ds + "_" + ts];
-        if (existing && existing.slot) {
-          openAdminSheet(existing.slot);
-        } else {
-          openAdminSheet({ id: ds + "_" + ts, date: ds, time: ts, dur: "50분", custom: HOURS.indexOf(ts) === -1 });
+        if (idxAttr !== null) {
+          var list = cellMap[ds + "_" + hourKey] || [];
+          var existing = list[parseInt(idxAttr, 10)];
+          if (existing && existing.slot) {
+            openAdminSheet(existing.slot);
+            return;
+          }
         }
+        var ts = btn.getAttribute("data-ts") || hourKey;
+        openAdminSheet({ id: ds + "_" + ts, date: ds, time: ts, dur: "50분", custom: HOURS.indexOf(ts) === -1 });
       });
     });
   }
