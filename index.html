@@ -3423,7 +3423,17 @@
           '<tbody>' + tbody + '</tbody>' +
         '</table>' +
       '</div>' +
-      '<div style="margin-top:8px;font-size:11.5px;color:var(--ink-2);padding:0 4px;">옆으로 밀면 월~일 전체 보기 · 빈 칸/예약 칸 누르면 바로 등록·수정·출결!</div>';
+      '<div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;">' +
+        '<div style="font-size:11.5px;color:var(--ink-2);">옆으로 밀면 월~일 전체 · 칸 눌러 바로 등록·수정!</div>' +
+        '<button type="button" class="add-custom-btn" id="adminWeekCustomBtn" style="flex-shrink:0;">+ 30분 추가</button>' +
+      '</div>';
+
+    $("adminWeekCustomBtn").addEventListener("click", function () {
+      if (!state.date || weekDates.indexOf(state.date) === -1) {
+        state.date = monday;
+      }
+      openCustomTimeSheet();
+    });
 
     $("adminWeekPrev").addEventListener("click", function () {
       state.adminWeekAnchor = addDaysIso(monday, -7);
