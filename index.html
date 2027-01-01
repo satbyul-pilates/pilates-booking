@@ -1948,6 +1948,264 @@
   .sheet-hint { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin-top: 4px; }
   .toast { z-index: 120; }
 
+  /* Electronic contract */
+  .member-contract-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin: 0 0 14px;
+    box-shadow: 0 4px 14px rgba(234, 100, 140, 0.08);
+    transition: transform 0.12s ease;
+  }
+  .member-contract-btn:active { transform: scale(0.985); }
+  .mcb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mcb-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .mcb-text strong { display: block; font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+  .mcb-sub { display: block; font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .mcb-badge {
+    flex-shrink: 0;
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .mcb-badge.signed { background: #E4F5EC; color: #1E7A50; }
+  @media (prefers-color-scheme: dark) {
+    .mcb-badge.signed { background: #1F3B2E; color: #7FE0B0; }
+  }
+  .contract-doc {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .contract-doc-title {
+    margin: 0 0 6px;
+    font-family: "Hahmlet", serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+  .contract-doc-meta { font-size: 12px; color: var(--ink-2); margin-bottom: 10px; }
+  .contract-doc-body {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: keep-all;
+    max-height: 34vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .contract-doc-body.locked { max-height: none; overflow: visible; }
+  .contract-agree {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    margin: 2px 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .contract-agree input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+  }
+  .sig-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .sig-head span { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+  .sig-clear-btn {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  .sig-pad-wrap {
+    position: relative;
+    border: 1.5px dashed #F2BFD0;
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .sig-pad {
+    display: block;
+    width: 100%;
+    height: 180px;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: crosshair;
+  }
+  .sig-pad-hint {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 13px;
+    font-weight: 700;
+    color: #D9B4C2;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .sig-pad-wrap.has-ink .sig-pad-hint { display: none; }
+  .contract-signed-img {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .contract-lock-note {
+    font-size: 12px;
+    color: var(--ink-2);
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    line-height: 1.5;
+    margin-top: 12px;
+  }
+  .contract-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .contract-card-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+  }
+  .contract-card-toggle strong {
+    display: block;
+    font-family: "Hahmlet", serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .contract-card-sub { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 3px; }
+  .contract-caret { flex-shrink: 0; font-size: 12px; font-weight: 800; color: var(--accent); }
+  .contract-template-editor {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .contract-field { margin-bottom: 12px; }
+  .contract-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+  .contract-field input, .contract-field textarea {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: 11px 12px;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    font-family: inherit;
+  }
+  .contract-field input { min-height: 44px; }
+  .contract-field input:focus, .contract-field textarea:focus { border-color: var(--accent); }
+  .contract-field textarea { min-height: 220px; line-height: 1.6; resize: vertical; }
+  .contract-filter {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .contract-filter-btn {
+    min-height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .contract-filter-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .contract-member-list { display: flex; flex-direction: column; gap: 8px; }
+  .contract-member-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .cmr-name { display: block; font-size: 14px; font-weight: 800; color: var(--ink); }
+  .cmr-sub { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+  .cmr-badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .cmr-badge.signed { background: #E4F5EC; color: #1E7A50; }
+  .cmr-badge.unsigned { background: var(--surface-2); color: var(--ink-3); }
+  @media (prefers-color-scheme: dark) {
+    .cmr-badge.signed { background: #1F3B2E; color: #7FE0B0; }
+  }
+
 </style>
   <meta name="theme-color" content="#EA648C">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1989,6 +2247,16 @@
 
   <!-- MEMBER VIEW (READ-ONLY) -->
   <main id="memberView">
+    <button class="member-contract-btn" id="memberContractBtn" type="button">
+      <span class="mcb-left">
+        <span class="mcb-icon" aria-hidden="true">📝</span>
+        <span class="mcb-text">
+          <strong>내 수강 계약서</strong>
+          <span class="mcb-sub" id="memberContractSub">수강 계약서를 확인해 보세요</span>
+        </span>
+      </span>
+      <span class="mcb-badge" id="memberContractBadge">확인 중</span>
+    </button>
     <div class="member-session-bar" id="memberSessionBar"></div>
 
     <div id="memberMonthlySummary" class="hidden"></div>
@@ -2027,6 +2295,7 @@
       <button class="sub-btn" id="adminTabMember" type="button">회원별</button>
       <button class="sub-btn" id="adminTabRoster" type="button">회원등록</button>
       <button class="sub-btn" id="adminTabSales" type="button">매출관리</button>
+      <button class="sub-btn" id="adminTabContracts" type="button">계약서</button>
     </div>
 
     <div id="adminDateSection">
@@ -2104,6 +2373,41 @@
         </div>
         <div id="salesMemberGroups"></div>
       </div>
+    </div>
+
+    <div id="adminContractsSection" class="hidden">
+      <div class="kpi-grid" id="contractKpis"></div>
+      <div class="contract-card">
+        <button type="button" class="contract-card-toggle" id="contractTemplateToggle" aria-expanded="false">
+          <span>
+            <strong>계약서 양식 수정</strong>
+            <span class="contract-card-sub" id="contractTemplateUpdated">저장된 양식을 불러오는 중...</span>
+          </span>
+          <span class="contract-caret" id="contractTemplateCaret">펼치기 ▾</span>
+        </button>
+        <div id="contractTemplateEditor" class="contract-template-editor hidden">
+          <div class="contract-field">
+            <label for="contractTemplateTitle">계약서 제목</label>
+            <input id="contractTemplateTitle" type="text" placeholder="1:1 개인레슨 필라테스 수강 계약서" autocomplete="off">
+          </div>
+          <div class="contract-field">
+            <label for="contractTemplateBody">계약서 본문</label>
+            <textarea id="contractTemplateBody" placeholder="계약 조항을 입력해 주세요"></textarea>
+          </div>
+          <div class="sheet-hint">저장하면 새로 서명하는 회원에게는 새 내용이 보이고, 이미 서명한 회원의 계약서에는 서명 당시 원문이 그대로 보관돼요.</div>
+          <button class="btn-primary" id="contractTemplateSaveBtn" type="button" style="width:100%;margin-top:12px;">양식 저장</button>
+        </div>
+      </div>
+      <div class="section-head">
+        <h2>회원 서명 현황</h2>
+        <button class="add-custom-btn secondary" id="contractReloadBtn" type="button">↻ 새로고침</button>
+      </div>
+      <div class="contract-filter" role="tablist" aria-label="서명 현황 필터">
+        <button class="contract-filter-btn active" data-filter="all" type="button">전체</button>
+        <button class="contract-filter-btn" data-filter="signed" type="button">서명 완료</button>
+        <button class="contract-filter-btn" data-filter="unsigned" type="button">미서명</button>
+      </div>
+      <div id="contractMemberList" class="contract-member-list"></div>
     </div>
   </main>
 
@@ -2258,8 +2562,14 @@
     salesTab: "list",
     memberSession: null,
     memberPortal: null,
+    memberContract: null,
     adminPin: null,
-    adminData: null
+    adminData: null,
+    adminContracts: null,
+    contractsLoading: false,
+    contractsError: "",
+    contractFilter: "all",
+    contractTemplateOpen: false
   };
 
   function $(id) {
@@ -2479,6 +2789,8 @@
       phone_last4: session.phone_last4
     };
     saveMemberSession(state.memberSession);
+    state.memberContract = null;
+    await loadMemberContract(state.memberSession);
   }
 
   async function reloadAdminData() {
@@ -2896,6 +3208,9 @@
       var data = await rpcOk("admin_load_all", { p_pin: pin });
       state.adminPin = pin;
       setStoredAdminPin(pin);
+      state.adminContracts = null;
+      state.contractsLoading = false;
+      state.contractsError = "";
       applyAdminData(data);
       state.mode = "admin";
       pinEl.value = "";
@@ -2913,7 +3228,9 @@
     clearMemberSession();
     state.memberSession = null;
     state.memberPortal = null;
+    state.memberContract = null;
     state.activePassId = "";
+    renderMemberContractButton();
     closeSheet();
     showAuthOverlay("member");
   }
@@ -2922,6 +3239,9 @@
     removeStoredAdminPin();
     state.adminPin = null;
     state.adminData = null;
+    state.adminContracts = null;
+    state.contractsLoading = false;
+    state.contractsError = "";
     closeSheet();
     if (state.memberSession) {
       try {
@@ -2991,6 +3311,7 @@
   }
 
   function renderMemberView() {
+    renderMemberContractButton();
     renderMemberSessionBar();
     renderMemberHeaderStats();
     renderMemberMonthlySummary();
@@ -3176,16 +3497,23 @@
     $("adminTabMember").classList.toggle("active", state.adminTab === "member");
     $("adminTabRoster").classList.toggle("active", state.adminTab === "roster");
     $("adminTabSales").classList.toggle("active", state.adminTab === "sales");
+    $("adminTabContracts").classList.toggle("active", state.adminTab === "contracts");
     $("adminDateSection").classList.toggle("hidden", state.adminTab !== "date");
     $("adminMonthSection").classList.toggle("hidden", state.adminTab !== "month");
     $("adminMemberSection").classList.toggle("hidden", state.adminTab !== "member");
     $("adminRosterSection").classList.toggle("hidden", state.adminTab !== "roster");
     $("adminSalesSection").classList.toggle("hidden", state.adminTab !== "sales");
+    $("adminContractsSection").classList.toggle("hidden", state.adminTab !== "contracts");
 
     if (state.adminTab === "month") { renderAdminMonthTab(); return; }
     if (state.adminTab === "member") { renderAdminMemberGroups(); return; }
     if (state.adminTab === "roster") { renderAdminRoster(); return; }
     if (state.adminTab === "sales") { renderSalesView(); return; }
+    if (state.adminTab === "contracts") {
+      renderAdminContracts();
+      if (state.adminContracts === null && !state.contractsLoading) loadAdminContracts();
+      return;
+    }
     renderAdminDateTab();
   }
 
@@ -4913,6 +5241,538 @@
     $("sheetBackdrop").classList.add("open");
   }
 
+  /* ===== Electronic contract ===== */
+  function signedAtKorean(iso, withTime) {
+    var dt = new Date(iso);
+    if (!iso || isNaN(dt.getTime())) {
+      var raw = String(iso || "").slice(0, 10).replace(/-/g, ".");
+      return raw || "";
+    }
+    var kst = new Date(dt.getTime() + 9 * 3600 * 1000);
+    var y = kst.getUTCFullYear();
+    var m = pad2(kst.getUTCMonth() + 1);
+    var d = pad2(kst.getUTCDate());
+    var base = y + "." + m + "." + d;
+    if (!withTime) return base;
+    var hh = kst.getUTCHours();
+    var ampm = hh < 12 ? "오전" : "오후";
+    var h12 = hh % 12;
+    if (h12 === 0) h12 = 12;
+    return base + " " + ampm + " " + h12 + ":" + pad2(kst.getUTCMinutes());
+  }
+
+  function safeSignatureData(data) {
+    var sig = String(data || "");
+    return /^data:image\//i.test(sig) ? sig : "";
+  }
+
+  function contractDocHtml(title, body, opts) {
+    opts = opts || {};
+    return '<div class="contract-doc">' +
+      '<h4 class="contract-doc-title">' + escapeHtml(title || "수강 계약서") + '</h4>' +
+      (opts.meta ? '<div class="contract-doc-meta">' + opts.meta + '</div>' : '') +
+      '<div class="contract-doc-body' + (opts.locked ? ' locked' : '') + '">' + escapeHtml(body || "") + '</div>' +
+    '</div>';
+  }
+
+  function getLatestSignedContract() {
+    var list = (state.memberContract && state.memberContract.signed) || [];
+    if (!list.length) return null;
+    var latest = list[0];
+    for (var i = 1; i < list.length; i++) {
+      if (String(list[i].signed_at || "") > String(latest.signed_at || "")) latest = list[i];
+    }
+    return latest;
+  }
+
+  function renderMemberContractButton() {
+    var btn = $("memberContractBtn");
+    if (!btn) return;
+    var badge = $("memberContractBadge");
+    var sub = $("memberContractSub");
+    if (!badge) return;
+    if (!state.memberContract) {
+      badge.textContent = "확인 중";
+      badge.className = "mcb-badge";
+      if (sub) sub.textContent = "수강 계약서를 확인해 보세요";
+      return;
+    }
+    var signed = getLatestSignedContract();
+    if (signed) {
+      badge.textContent = "서명 완료 · 보기";
+      badge.className = "mcb-badge signed";
+      if (sub) sub.textContent = signedAtKorean(signed.signed_at, false) + " 서명 완료";
+    } else {
+      badge.textContent = "서명하기";
+      badge.className = "mcb-badge";
+      if (sub) sub.textContent = "전자 서명으로 간편하게 작성해요";
+    }
+  }
+
+  async function loadMemberContract(session) {
+    if (!session || !session.name || !/^\d{4}$/.test(String(session.phone_last4 || ""))) {
+      state.memberContract = null;
+      renderMemberContractButton();
+      return false;
+    }
+    try {
+      var data = await rpcOk("get_member_contract", {
+        p_name: session.name,
+        p_phone_last4: String(session.phone_last4)
+      });
+      state.memberContract = {
+        template: data.template || { title: "", body: "", updated_at: "" },
+        signed: (data.signed || []).slice()
+      };
+      renderMemberContractButton();
+      return true;
+    } catch (e) {
+      state.memberContract = null;
+      renderMemberContractButton();
+      return false;
+    }
+  }
+
+  function printContract(contract) {
+    if (!contract) return;
+    var win = window.open("", "_blank");
+    if (!win) {
+      showToast("팝업이 차단됐어요. 브라우저 설정을 확인해 주세요.");
+      return;
+    }
+    var sig = safeSignatureData(contract.signature_data);
+    var printCss = [
+      "@page { margin: 16mm; }",
+      "* { box-sizing: border-box; }",
+      "body { margin: 0; padding: 24px; color: #2E1A22; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 14px; line-height: 1.65; background: #fff; }",
+      ".doc { max-width: 720px; margin: 0 auto; }",
+      "h1 { font-size: 20px; margin: 0 0 8px; line-height: 1.35; }",
+      ".meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: #6B4A56; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid #E7C9D3; }",
+      ".body { white-space: pre-wrap; word-break: keep-all; }",
+      ".sign-wrap { margin-top: 28px; padding-top: 16px; border-top: 1px dashed #D9B4C2; }",
+      ".sign-label { font-size: 12px; font-weight: 700; color: #6B4A56; margin-bottom: 8px; }",
+      ".sig { display: block; max-width: 300px; width: 100%; height: auto; border: 1px solid #E7C9D3; border-radius: 8px; background: #fff; }",
+      ".sign-name { margin-top: 8px; font-size: 13px; }",
+      ".foot { margin-top: 22px; font-size: 11.5px; color: #8A6C78; }",
+      "@media print { body { padding: 0; } .doc { max-width: none; } }"
+    ].join("\n");
+    var bodyHtml = escapeHtml(contract.body_snapshot || "").replace(/\n/g, "<br>");
+    var html = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>' + escapeHtml(contract.title || "수강 계약서") + '</title>' +
+      '<style>' + printCss + '</style></head><body>' +
+      '<div class="doc">' +
+        '<h1>' + escapeHtml(contract.title || "수강 계약서") + '</h1>' +
+        '<div class="meta"><span>회원: ' + escapeHtml(contract.member_name || "") + '</span>' +
+        '<span>서명일: ' + escapeHtml(signedAtKorean(contract.signed_at, true)) + '</span></div>' +
+        '<div class="body">' + bodyHtml + '</div>' +
+        '<div class="sign-wrap">' +
+          '<div class="sign-label">회원 서명</div>' +
+          (sig ? '<img class="sig" src="' + escapeHtml(sig) + '" alt="회원 서명">' : '') +
+          '<div class="sign-name">' + escapeHtml(contract.member_name || "") + '</div>' +
+        '</div>' +
+        '<div class="foot">본 계약서는 전자문서로 작성되었으며 전자서명으로 체결되었습니다.</div>' +
+      '</div></body></html>';
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    try { win.focus(); } catch (e) {}
+    var img = win.document.querySelector("img");
+    var go = function () { try { win.print(); } catch (e) {} };
+    if (img && !img.complete) {
+      img.onload = go;
+      img.onerror = go;
+      setTimeout(go, 900);
+    } else {
+      setTimeout(go, 300);
+    }
+  }
+
+  function renderSignedContractSheet(contract) {
+    var sig = safeSignatureData(contract.signature_data);
+    $("sheetTitle").textContent = "내 수강 계약서";
+    $("sheetSub").textContent = (contract.member_name || "") + " 회원 · " + signedAtKorean(contract.signed_at, true) + " 서명 완료";
+    $("sheetBody").innerHTML =
+      contractDocHtml(contract.title, contract.body_snapshot, { locked: true }) +
+      '<div class="sig-head"><span>회원 서명</span></div>' +
+      (sig ? '<img class="contract-signed-img" src="' + escapeHtml(sig) + '" alt="' + escapeHtml(contract.member_name || "") + ' 회원의 서명">' : '') +
+      '<div class="contract-lock-note">서명 완료된 계약서는 수정할 수 없어요. 내용을 다시 서명해야 하면 샛별강사에게 요청해 주세요.</div>';
+    var actions = $("sheetActions");
+    actions.className = "sheet-actions";
+    actions.innerHTML = "";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "btn-secondary";
+    closeBtn.textContent = "닫기";
+    closeBtn.addEventListener("click", closeSheet);
+    var printBtn = document.createElement("button");
+    printBtn.type = "button";
+    printBtn.className = "btn-primary";
+    printBtn.textContent = "인쇄 / PDF 저장";
+    printBtn.addEventListener("click", function () { printContract(contract); });
+    actions.appendChild(closeBtn);
+    actions.appendChild(printBtn);
+    $("sheetBackdrop").classList.add("open");
+  }
+
+  function setupContractSignaturePad() {
+    var canvas = $("contractSigCanvas");
+    var wrap = $("contractSigWrap");
+    if (!canvas || !canvas.getContext) return null;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    var rect = canvas.getBoundingClientRect();
+    var cssW = Math.max(1, Math.round(rect.width || canvas.clientWidth || 300));
+    var cssH = Math.max(1, Math.round(rect.height || canvas.clientHeight || 180));
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#2E1A22";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    var hasInk = false;
+    var drawing = false;
+    var lastX = 0;
+    var lastY = 0;
+
+    function pointFromEvent(e) {
+      var r = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - r.left) * (cssW / Math.max(1, r.width)),
+        y: (e.clientY - r.top) * (cssH / Math.max(1, r.height))
+      };
+    }
+    function markInk() {
+      if (!hasInk) {
+        hasInk = true;
+        if (wrap) wrap.classList.add("has-ink");
+      }
+    }
+    function start(e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (e.preventDefault) e.preventDefault();
+      var p = pointFromEvent(e);
+      drawing = true;
+      lastX = p.x;
+      lastY = p.y;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + 0.01, p.y + 0.01);
+      ctx.stroke();
+      markInk();
+      if (canvas.setPointerCapture && e.pointerId !== undefined) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    }
+    function move(e) {
+      if (!drawing) return;
+      if (e.preventDefault) e.preventDefault();
+      var p = pointFromEvent(e);
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      lastX = p.x;
+      lastY = p.y;
+      markInk();
+    }
+    function end() {
+      drawing = false;
+    }
+
+    if (window.PointerEvent) {
+      canvas.addEventListener("pointerdown", start);
+      canvas.addEventListener("pointermove", move);
+      canvas.addEventListener("pointerup", end);
+      canvas.addEventListener("pointercancel", end);
+    } else {
+      canvas.addEventListener("touchstart", function (e) {
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        start({ clientX: t.clientX, clientY: t.clientY, pointerType: "touch", preventDefault: function () { e.preventDefault(); } });
+      }, { passive: false });
+      canvas.addEventListener("touchmove", function (e) {
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        move({ clientX: t.clientX, clientY: t.clientY, preventDefault: function () { e.preventDefault(); } });
+      }, { passive: false });
+      canvas.addEventListener("touchend", end);
+      canvas.addEventListener("touchcancel", end);
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      canvas.addEventListener("mouseup", end);
+      canvas.addEventListener("mouseleave", end);
+    }
+
+    var clearBtn = $("contractSigClear");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        hasInk = false;
+        drawing = false;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, cssW, cssH);
+        if (wrap) wrap.classList.remove("has-ink");
+      });
+    }
+
+    return {
+      hasInk: function () { return hasInk; },
+      toDataURL: function () { return canvas.toDataURL("image/png"); }
+    };
+  }
+
+  function openMemberContractSheet() {
+    if (!state.memberSession) return;
+    if (!state.memberContract) {
+      loadMemberContract(state.memberSession).then(function (ok) {
+        if (ok) openMemberContractSheet();
+        else showToast("계약서를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.");
+      });
+      return;
+    }
+    var signed = getLatestSignedContract();
+    if (signed) {
+      renderSignedContractSheet(signed);
+      return;
+    }
+    var tpl = state.memberContract.template || {};
+    $("sheetTitle").textContent = "내 수강 계약서";
+    $("sheetSub").textContent = "아래 내용을 확인하고 손가락으로 서명해 주세요.";
+    $("sheetBody").innerHTML =
+      contractDocHtml(tpl.title || "1:1 개인레슨 필라테스 수강 계약서", tpl.body || "", {}) +
+      '<label class="contract-agree" for="contractAgree"><input id="contractAgree" type="checkbox"><span>위 계약 내용을 충분히 읽고 동의합니다.</span></label>' +
+      '<div class="sig-head"><span>아래 칸에 손가락으로 서명해 주세요</span><button type="button" class="sig-clear-btn" id="contractSigClear">지우기</button></div>' +
+      '<div class="sig-pad-wrap" id="contractSigWrap"><canvas class="sig-pad" id="contractSigCanvas" aria-label="손가락 서명 입력란"></canvas><span class="sig-pad-hint">이곳에 서명</span></div>' +
+      '<div class="sheet-hint" style="margin:-2px 0 8px;">서명한 내용은 전자문서로 안전하게 보관돼요.</div>';
+    var actions = $("sheetActions");
+    actions.className = "sheet-actions";
+    actions.innerHTML = "";
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn-secondary";
+    cancelBtn.textContent = "닫기";
+    cancelBtn.addEventListener("click", closeSheet);
+    var submitBtn = document.createElement("button");
+    submitBtn.type = "button";
+    submitBtn.className = "btn-primary";
+    submitBtn.textContent = "서명 완료 및 제출";
+    actions.appendChild(cancelBtn);
+    actions.appendChild(submitBtn);
+    $("sheetBackdrop").classList.add("open");
+    var pad = setupContractSignaturePad();
+    submitBtn.addEventListener("click", async function () {
+      if (submitBtn.disabled) return;
+      var agreeEl = $("contractAgree");
+      if (!agreeEl || !agreeEl.checked) {
+        showToast("계약 내용에 동의해 주세요");
+        return;
+      }
+      if (!pad || !pad.hasInk()) {
+        showToast("서명을 입력해 주세요");
+        return;
+      }
+      var dataUrl = "";
+      try { dataUrl = pad.toDataURL(); } catch (e) { dataUrl = ""; }
+      if (!dataUrl) {
+        showToast("서명을 저장하지 못했어요. 다시 서명해 주세요.");
+        return;
+      }
+      setButtonBusy(submitBtn, true, "제출 중...");
+      try {
+        await rpcOk("member_sign_contract", {
+          p_name: state.memberSession.name,
+          p_phone_last4: String(state.memberSession.phone_last4 || ""),
+          p_signature_data: dataUrl
+        });
+        var ok = await loadMemberContract(state.memberSession);
+        renderMemberContractButton();
+        var nowSigned = ok ? getLatestSignedContract() : null;
+        if (nowSigned) renderSignedContractSheet(nowSigned);
+        else closeSheet();
+        showToast("계약서 서명이 완료됐어요!");
+      } catch (e) {
+        showToast(e.message || "서명을 제출하지 못했어요");
+        if (document.body.contains(submitBtn)) setButtonBusy(submitBtn, false);
+      }
+    });
+  }
+
+  function openAdminContractSheet(member, contract) {
+    var pin = getAdminPin();
+    if (!pin) { showAuthOverlay("admin"); return; }
+    var sig = safeSignatureData(contract.signature_data);
+    $("sheetTitle").textContent = "서명된 수강 계약서";
+    $("sheetSub").textContent = (contract.member_name || member.name) + " 회원 · " + signedAtKorean(contract.signed_at, true) + " 서명 완료";
+    $("sheetBody").innerHTML =
+      contractDocHtml(contract.title, contract.body_snapshot, { locked: true }) +
+      '<div class="sig-head"><span>회원 서명</span></div>' +
+      (sig ? '<img class="contract-signed-img" src="' + escapeHtml(sig) + '" alt="' + escapeHtml(contract.member_name || member.name) + ' 회원의 서명">' : '');
+    var actions = $("sheetActions");
+    actions.className = "sheet-actions";
+    actions.innerHTML = "";
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn-warn";
+    delBtn.textContent = "서명 삭제 (다시 받기)";
+    delBtn.style.fontSize = "13px";
+    delBtn.style.padding = "0 6px";
+    delBtn.addEventListener("click", async function () {
+      if (delBtn.disabled) return;
+      var who = contract.member_name || member.name;
+      if (!window.confirm(who + " 회원의 서명을 삭제할까요?\n삭제하면 회원이 다시 서명할 수 있어요.")) return;
+      setButtonBusy(delBtn, true, "삭제 중...");
+      try {
+        await rpcOk("admin_delete_contract", { p_pin: pin, p_contract_id: contract.id });
+        closeSheet();
+        await loadAdminContracts();
+        showToast(who + " 회원의 서명이 삭제됐어요. 다시 서명받을 수 있어요.");
+      } catch (e) {
+        showToast(e.message || "서명을 삭제하지 못했어요");
+        if (document.body.contains(delBtn)) setButtonBusy(delBtn, false);
+      }
+    });
+    var printBtn = document.createElement("button");
+    printBtn.type = "button";
+    printBtn.className = "btn-primary";
+    printBtn.textContent = "인쇄 / PDF 저장";
+    printBtn.addEventListener("click", function () { printContract(contract); });
+    actions.appendChild(delBtn);
+    actions.appendChild(printBtn);
+    $("sheetBackdrop").classList.add("open");
+  }
+
+  function populateContractTemplateMeta() {
+    var upd = $("contractTemplateUpdated");
+    if (!upd) return;
+    var tpl = state.adminContracts && state.adminContracts.template;
+    upd.textContent = tpl && tpl.updated_at ? ("최근 수정 " + signedAtKorean(tpl.updated_at, true)) : "저장된 양식을 불러오는 중...";
+  }
+
+  function fillContractTemplateInputs() {
+    var tpl = state.adminContracts && state.adminContracts.template;
+    if (!tpl) return;
+    var titleEl = $("contractTemplateTitle");
+    var bodyEl = $("contractTemplateBody");
+    if (titleEl) titleEl.value = tpl.title || "";
+    if (bodyEl) bodyEl.value = tpl.body || "";
+    populateContractTemplateMeta();
+  }
+
+  function applyContractTemplateEditorState() {
+    var editor = $("contractTemplateEditor");
+    var toggle = $("contractTemplateToggle");
+    var caret = $("contractTemplateCaret");
+    if (!editor || !toggle) return;
+    editor.classList.toggle("hidden", !state.contractTemplateOpen);
+    toggle.setAttribute("aria-expanded", state.contractTemplateOpen ? "true" : "false");
+    if (caret) caret.textContent = state.contractTemplateOpen ? "접기 ▴" : "펼치기 ▾";
+  }
+
+  function getContractRosterRows() {
+    var members = state.adminData ? sortMembers(state.adminData.members) : [];
+    var contracts = (state.adminContracts && state.adminContracts.contracts) || [];
+    var byId = {};
+    var rosterIds = {};
+    members.forEach(function (m) { rosterIds[m.id] = true; });
+    var orphansByName = {};
+    contracts.forEach(function (c) {
+      if (!c || !c.id) return;
+      if (rosterIds[c.member_id]) {
+        var prev = byId[c.member_id];
+        if (!prev || String(c.signed_at || "") > String(prev.signed_at || "")) byId[c.member_id] = c;
+      } else if (c.member_name) {
+        var prevName = orphansByName[c.member_name];
+        if (!prevName || String(c.signed_at || "") > String(prevName.signed_at || "")) orphansByName[c.member_name] = c;
+      }
+    });
+    return members.map(function (m) {
+      return { member: m, contract: byId[m.id] || orphansByName[m.name] || null };
+    });
+  }
+
+  function renderAdminContracts() {
+    populateContractTemplateMeta();
+    applyContractTemplateEditorState();
+    document.querySelectorAll(".contract-filter-btn").forEach(function (btn) {
+      btn.classList.toggle("active", (btn.getAttribute("data-filter") || "all") === state.contractFilter);
+    });
+    var listEl = $("contractMemberList");
+    var kpiEl = $("contractKpis");
+    if (!listEl || !kpiEl) return;
+    if (state.contractsLoading && !state.adminContracts) {
+      kpiEl.innerHTML = "";
+      listEl.innerHTML = '<div class="empty">계약서 정보를 불러오는 중...</div>';
+      return;
+    }
+    if (!state.adminContracts) {
+      kpiEl.innerHTML = "";
+      listEl.innerHTML = '<div class="empty">' + escapeHtml(state.contractsError || "계약서 정보를 불러오지 못했어요.") +
+        '<br><button type="button" class="contract-retry-btn add-custom-btn secondary" style="margin-top:10px;">다시 불러오기</button></div>';
+      return;
+    }
+    var rows = getContractRosterRows();
+    var total = rows.length;
+    var signedCount = rows.filter(function (r) { return !!r.contract; }).length;
+    var unsignedCount = total - signedCount;
+    kpiEl.innerHTML =
+      '<div class="kpi"><div class="k-label">전체 회원</div><div class="k-val">' + total + '</div></div>' +
+      '<div class="kpi"><div class="k-label">서명 완료</div><div class="k-val" style="color:var(--accent);">' + signedCount + '</div></div>' +
+      '<div class="kpi"><div class="k-label">미서명</div><div class="k-val">' + unsignedCount + '</div></div>';
+
+    var filtered = rows.filter(function (r) {
+      if (state.contractFilter === "signed") return !!r.contract;
+      if (state.contractFilter === "unsigned") return !r.contract;
+      return true;
+    });
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty">' +
+        (state.contractFilter === "signed" ? "아직 서명 완료한 회원이 없어요." :
+          state.contractFilter === "unsigned" ? "모든 회원이 서명을 마쳤어요!" :
+            "등록된 회원이 없어요. 회원등록 탭에서 회원을 먼저 등록해 주세요.") + '</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(function (r) {
+      var m = r.member;
+      var c = r.contract;
+      var badge = c
+        ? '<span class="cmr-badge signed">서명 완료 ' + escapeHtml(signedAtKorean(c.signed_at, false)) + '</span>'
+        : '<span class="cmr-badge unsigned">미서명</span>';
+      return '<button type="button" class="contract-member-row" data-member-id="' + escapeHtml(m.id) + '">' +
+        '<span><span class="cmr-name">' + escapeHtml(m.name) + '</span><span class="cmr-sub">뒷자리 ' + escapeHtml(m.phone_last4) + '</span></span>' +
+        badge + '</button>';
+    }).join("");
+  }
+
+  async function loadAdminContracts(notify) {
+    var pin = getAdminPin();
+    if (!pin) { showAuthOverlay("admin"); return; }
+    if (state.contractsLoading) return;
+    state.contractsLoading = true;
+    state.contractsError = "";
+    if (state.mode === "admin" && state.adminTab === "contracts") renderAdminContracts();
+    try {
+      var data = await rpcOk("admin_load_contracts", { p_pin: pin });
+      state.adminContracts = {
+        template: data.template || { title: "", body: "", updated_at: "" },
+        contracts: data.contracts || []
+      };
+      state.contractsError = "";
+      fillContractTemplateInputs();
+      if (notify) showToast("계약서 현황을 새로고침했어요");
+    } catch (e) {
+      state.contractsError = e.message || "계약서 정보를 불러오지 못했어요.";
+      showToast(state.contractsError);
+    } finally {
+      state.contractsLoading = false;
+    }
+    if (state.mode === "admin" && state.adminTab === "contracts") renderAdminContracts();
+  }
+
   function closeSheet() {
     $("sheetBackdrop").classList.remove("open");
   }
@@ -5031,6 +5891,87 @@
     $("salesTabMember").addEventListener("click", function () { state.salesTab = "member"; renderSalesView(); });
     $("addPaymentBtn").addEventListener("click", function () { openPaymentSheet(null); });
     $("addPaymentBtn2").addEventListener("click", function () { openPaymentSheet(null); });
+
+    $("memberContractBtn").addEventListener("click", openMemberContractSheet);
+    $("adminTabContracts").addEventListener("click", function () {
+      state.adminTab = "contracts";
+      renderAdminView();
+      if (!state.contractsLoading) loadAdminContracts();
+    });
+    $("contractTemplateToggle").addEventListener("click", function () {
+      state.contractTemplateOpen = !state.contractTemplateOpen;
+      applyContractTemplateEditorState();
+      var titleEl = $("contractTemplateTitle");
+      var bodyEl = $("contractTemplateBody");
+      if (state.contractTemplateOpen && titleEl && bodyEl && !titleEl.value && !bodyEl.value) {
+        fillContractTemplateInputs();
+      }
+      if (state.contractTemplateOpen && state.adminContracts === null && !state.contractsLoading) {
+        loadAdminContracts();
+      }
+    });
+    $("contractTemplateSaveBtn").addEventListener("click", async function () {
+      var btn = $("contractTemplateSaveBtn");
+      if (!btn || btn.disabled) return;
+      var pin = getAdminPin();
+      if (!pin) { showAuthOverlay("admin"); return; }
+      var title = ($("contractTemplateTitle").value || "").trim();
+      var bodyRaw = $("contractTemplateBody").value || "";
+      if (!bodyRaw.trim()) {
+        showToast("계약서 본문을 입력해 주세요");
+        return;
+      }
+      setButtonBusy(btn, true, "저장 중...");
+      try {
+        var data = await rpcOk("admin_save_contract_template", {
+          p_pin: pin,
+          p_title: title,
+          p_body: bodyRaw
+        });
+        if (!state.adminContracts) state.adminContracts = { template: {}, contracts: [] };
+        state.adminContracts.template = data.template || { title: title, body: bodyRaw, updated_at: "" };
+        fillContractTemplateInputs();
+        showToast("계약서 양식이 저장됐어요!");
+        if (state.mode === "admin" && state.adminTab === "contracts") renderAdminContracts();
+      } catch (e) {
+        showToast(e.message || "계약서 양식을 저장하지 못했어요");
+      } finally {
+        if (document.body.contains(btn)) setButtonBusy(btn, false);
+      }
+    });
+    $("contractReloadBtn").addEventListener("click", function () {
+      if (state.contractsLoading) return;
+      loadAdminContracts(true);
+    });
+    document.querySelectorAll(".contract-filter-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.contractFilter = btn.getAttribute("data-filter") || "all";
+        renderAdminContracts();
+      });
+    });
+    $("contractMemberList").addEventListener("click", function (e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+      if (target.closest(".contract-retry-btn")) {
+        state.adminContracts = null;
+        loadAdminContracts();
+        return;
+      }
+      var row = target.closest(".contract-member-row");
+      if (!row) return;
+      var memberId = row.getAttribute("data-member-id");
+      var rows = getContractRosterRows();
+      var found = null;
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].member.id === memberId) { found = rows[i]; break; }
+      }
+      if (!found) return;
+      if (!found.contract) {
+        showToast(found.member.name + " 회원은 아직 서명 전이에요");
+        return;
+      }
+      openAdminContractSheet(found.member, found.contract);
+    });
     $("bulkAddBtn").addEventListener("click", openBulkSheet);
     $("addCustomBtn").addEventListener("click", openCustomTimeSheet);
 
