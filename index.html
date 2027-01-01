@@ -3961,10 +3961,18 @@
     }).join("");
 
     $("sheetBody").innerHTML =
+      '<div class="field"><label for="customDateInput">날짜</label><input id="customDateInput" type="date" value="' + escapeHtml(state.date || TODAY_ID) + '" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;height:46px;line-height:28px;padding:8px 12px;text-align:center;"></div>' +
       '<div class="field"><label for="customTimeSelect">시작 시간</label><select id="customTimeSelect">' + optionsHtml + '</select></div>' +
       memberPickerHtml("custom", "") +
       '<div class="field"><label for="memoInput">수업 메모 (선택)</label><input id="memoInput" type="text" placeholder="예: 체형 교정 리포머"></div>' +
-      '<div class="sheet-note">30분 단위 시간을 선택해 등록하면 시간순으로 자동 정렬돼요. 취소하면 목록에서도 깔끔하게 지워져요.</div>';
+      '<div class="sheet-note">날짜와 30분 단위 시간을 선택해 등록하면 주간 시간표·날짜별 목록에 자동으로 들어가요. 취소하면 깔끔하게 지워져요.</div>';
+
+    $("customDateInput").addEventListener("change", function () {
+      var picked = $("customDateInput").value;
+      if (picked) {
+        $("sheetSub").textContent = getDateObj(picked).label + " · 09:00 ~ 21:00 (30분 단위)";
+      }
+    });
 
     bindMemberPicker("custom");
 
@@ -3984,12 +3992,13 @@
     saveBtn.textContent = "예약 추가하기";
     saveBtn.addEventListener("click", async function () {
       if (saveBtn.disabled) return;
+      var targetDate = $("customDateInput").value || state.date || TODAY_ID;
       var t = $("customTimeSelect").value;
       var memo = ($("memoInput").value || "").trim();
-      var existing = findAdminBooking(state.date, t);
+      var existing = findAdminBooking(targetDate, t);
       if (existing) {
         var existingName = getMemberName(existing.member_id);
-        if (!window.confirm(t + "에 이미 " + existingName + " 회원님 예약이 있어요. 새 예약으로 덮어쓸까요?")) return;
+        if (!window.confirm(targetDate + " " + t + "에 이미 " + existingName + " 회원님 예약이 있어요. 새 예약으로 덮어쓸까요?")) return;
       }
       setButtonBusy(saveBtn, true, "추가 중...");
       try {
@@ -3997,11 +4006,13 @@
         await rpcOk("admin_save_booking", {
           p_pin: pin,
           p_member_id: member.id,
-          p_lesson_date: state.date,
+          p_lesson_date: targetDate,
           p_lesson_time: t,
           p_status: "scheduled",
           p_memo: memo
         });
+        state.date = targetDate;
+        state.adminWeekAnchor = targetDate;
         await reloadAdminData();
         closeSheet();
         showToast(t + " " + member.name + " 회원님 예약이 추가됐어요");
